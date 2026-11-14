@@ -221,43 +221,35 @@ document.addEventListener('DOMContentLoaded', async () => {
         
         if (container && activeCursos.length > 0) {
           
+          const esc = (v = '') => String(v).replace(/[&<>'"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', "'": '&#039;', '"': '&quot;' })[c]);
+          const horas = (v) => (/^\d+$/.test(String(v).trim()) ? `${String(v).trim()} horas` : esc(v));
+          const modalidadeIcon = (m = '') => /online|vivo|dist/i.test(m) ? 'videocam' : /presencial/i.test(m) ? 'location_on' : 'devices';
+
           const renderCursos = (cursosToRender) => {
-            container.innerHTML = '';
-            cursosToRender.forEach(curso => {
-              const imgHtml = curso.imagemUrl ? `<img class="w-full h-full object-cover transform group-hover:scale-105 transition-transform duration-700 ease-in-out" src="http://localhost:3333${curso.imagemUrl}" />` : '<div class="w-full h-full bg-gray-200"></div>';
-              container.innerHTML += `
-                <article class="bg-surface-container-lowest border border-outline-variant rounded-[25px] group hover:border-secondary transition-colors duration-300 flex flex-col h-full overflow-hidden" data-categoria="${curso.categoria}">
-                    <div class="relative h-48 w-full overflow-hidden bg-surface-container">
-                        <div class="absolute inset-0 bg-primary/10 mix-blend-multiply z-10 group-hover:bg-transparent transition-colors duration-300"></div>
-                        ${imgHtml}
-                        <div class="absolute top-4 left-4 z-20">
-                            <span class="bg-secondary text-on-secondary px-2 py-1 rounded-[25px] font-label-sm text-label-sm">${curso.categoria}</span>
-                        </div>
-                    </div>
-                    <div class="p-6 flex flex-col flex-1">
-                        <h3 class="font-headline-md text-headline-md text-primary mb-2 line-clamp-2">${curso.titulo}</h3>
-                        <p class="font-body-md text-body-md text-on-surface-variant mb-6 line-clamp-3 flex-1">${curso.descricao}</p>
-                        
-                        <div class="space-y-3 mb-6 pt-4 border-t border-surface-variant">
-                            <div class="flex items-center justify-between">
-                                <span class="font-label-sm text-label-sm text-outline flex items-center gap-1"><span class="material-symbols-outlined text-[14px]">schedule</span> Carga Horária</span>
-                                <span class="font-label-sm text-label-sm text-primary font-bold">${curso.cargaHoraria}</span>
-                            </div>
-                            <div class="flex items-center justify-between">
-                                <span class="font-label-sm text-label-sm text-outline flex items-center gap-1"><span class="material-symbols-outlined text-[14px]">computer</span> Modalidade</span>
-                                <span class="font-label-sm text-label-sm text-primary font-bold">${curso.modalidade}</span>
-                            </div>
-                            <div class="flex items-center justify-between">
-                                <span class="font-label-sm text-label-sm text-outline flex items-center gap-1"><span class="material-symbols-outlined text-[14px]">verified</span> Certificadora</span>
-                                <span class="font-label-sm text-label-sm text-primary font-bold">${curso.certificadora}</span>
-                            </div>
-                        </div>
-                        <button onclick="abrirModalInscricao('${curso.titulo}')" class="w-full bg-primary text-on-primary font-button text-button py-3 rounded-[25px] hover:bg-primary-container hover:text-on-primary-container transition-colors duration-200">
-                            Inscrever-me
-                        </button>
-                    </div>
-                </article>
-              `;
+            container.className = 'course-grid';
+            container.innerHTML = cursosToRender.map((curso) => {
+              const titulo = esc(curso.titulo);
+              const img = curso.imagemUrl ? `<img src="http://localhost:3333${esc(curso.imagemUrl)}" alt="" loading="lazy" />` : '';
+              return `
+                <article class="course-card" data-categoria="${esc(curso.categoria)}">
+                  <div class="course-card__media">
+                    ${img}
+                    <span class="course-chip course-chip--category">${esc(curso.categoria)}</span>
+                    <span class="course-chip course-chip--mode"><span class="material-symbols-outlined" aria-hidden="true">${modalidadeIcon(curso.modalidade)}</span>${esc(curso.modalidade)}</span>
+                  </div>
+                  <div class="course-card__body">
+                    <h3 class="course-card__title">${titulo}</h3>
+                    <p class="course-card__desc">${esc(curso.descricao)}</p>
+                    <ul class="course-card__facts">
+                      <li class="course-fact"><span class="material-symbols-outlined" aria-hidden="true">schedule</span><span><small>Duração</small><strong>${horas(curso.cargaHoraria)}</strong></span></li>
+                      <li class="course-fact"><span class="material-symbols-outlined" aria-hidden="true">verified</span><span><small>Certificado</small><strong title="${esc(curso.certificadora)}">${esc(curso.certificadora)}</strong></span></li>
+                    </ul>
+                    <button type="button" class="course-card__cta" data-curso="${titulo}" aria-label="Inscrever-me em ${titulo}">Inscrever-me <span class="material-symbols-outlined" aria-hidden="true">arrow_forward</span></button>
+                  </div>
+                </article>`;
+            }).join('');
+            container.querySelectorAll('.course-card__cta').forEach((btn) => {
+              btn.addEventListener('click', () => abrirModalInscricao(btn.dataset.curso));
             });
           };
 

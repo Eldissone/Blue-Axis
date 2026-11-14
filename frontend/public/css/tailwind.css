@@ -1149,6 +1149,10 @@ input:where([type='file']):focus {
   display: grid;
 }
 
+.\!grid {
+  display: grid !important;
+}
+
 .hidden {
   display: none;
 }

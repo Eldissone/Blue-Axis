@@ -14,6 +14,7 @@
     const load = async () => {
       state.hidden = false;
       state.textContent = 'A carregar publicações…';
+      if (!grid.children.length) grid.innerHTML = '<div class="skeleton"></div>'.repeat(3);
       const params = new URLSearchParams({ limite: '12' });
       if (search.value.trim()) params.set('pesquisa', search.value.trim());
       if (category) params.set('categoria', category);
@@ -21,9 +22,10 @@
         const response = await fetch(`${API}/publicacoes?${params}`);
         if (!response.ok) throw new Error('Falha ao carregar');
         const { dados } = await response.json();
-        grid.innerHTML = dados.map((item) => {
-          const image = item.imagemCapaUrl ? `<img src="${API}${escapeHtml(item.imagemCapaUrl)}" alt="">` : '<div class="news-card-placeholder"></div>';
-          return `<article class="news-card">${image}<div class="news-card-body"><span class="news-card-meta">${escapeHtml(item.categoria)} · ${formatDate(item.publicadoEm)}</span><h2>${escapeHtml(item.titulo)}</h2><p>${escapeHtml(item.resumo)}</p><a href="/noticias/${encodeURIComponent(item.slug)}">Ler publicação <span aria-hidden="true">→</span></a></div></article>`;
+        grid.innerHTML = dados.map((item, index) => {
+          const image = item.imagemCapaUrl ? `<img src="${API}${escapeHtml(item.imagemCapaUrl)}" alt="" loading="lazy">` : '<div class="news-card-placeholder"></div>';
+          const featured = index === 0 && !search.value.trim() && !category ? ' news-card--featured' : '';
+          return `<article class="news-card${featured}"><div class="news-card__media">${image}<span class="course-chip course-chip--category">${escapeHtml(item.categoria)}</span></div><div class="news-card-body"><span class="news-card__date"><span class="material-symbols-outlined" aria-hidden="true">calendar_today</span>${formatDate(item.publicadoEm)}</span><h2>${escapeHtml(item.titulo)}</h2><p>${escapeHtml(item.resumo)}</p><a class="news-card__link" href="/noticias/${encodeURIComponent(item.slug)}">Ler publicação <span class="material-symbols-outlined" aria-hidden="true">arrow_forward</span></a></div></article>`;
         }).join('');
         state.hidden = dados.length > 0;
         if (!dados.length) state.textContent = 'Não foram encontradas publicações com estes filtros.';
