@@ -182,7 +182,7 @@ document.addEventListener('DOMContentLoaded', async () => {
                       <span class="service-card-icon material-symbols-outlined" aria-hidden="true">${icon}</span>
                       <h3>${servico.titulo}</h3>
                       <p>${servico.descricao || 'Serviço oferecido pela Blue Horizon.'}</p>
-                      <a href="javascript:void(0)" onclick="if(typeof abrirModalInscricao === 'function'){ abrirModalInscricao('${tituloEscapado}'); } else { window.location.href = '/academia'; }" role="button">Inscrição para o curso</a>
+                      <a href="javascript:void(0)" onclick="if(typeof abrirModalInscricao === 'function'){ abrirModalInscricao('${tituloEscapado}'); } else { window.location.href = '/academia'; }" role="button">Inscrição para o curso <span class="material-symbols-outlined" aria-hidden="true">arrow_forward</span></a>
                     </div>
                   </article>
                 `;
@@ -333,82 +333,43 @@ document.addEventListener('DOMContentLoaded', async () => {
         grouped[cat].push(p);
       });
 
-      // Função de apoio para renderizar cartão estilo Universidade
+      const escP = (v = '') => String(v).replace(/[&<>'"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', "'": '&#039;', '"': '&quot;' })[c]);
+      const partnerSrc = (u) => (u.startsWith('http') || u.startsWith('/assets') ? u : `http://localhost:3333${u}`);
+      const partnerTags = (partner) => (partner.tags || '').split(',').map(t => t.trim()).filter(Boolean);
+
+      // Cartão estilo Universidade (horizontal)
       const renderAcademicCard = (partner) => {
-        let imgStyle = '';
-        if (partner.imagemUrl) {
-          const src = partner.imagemUrl.startsWith('http') || partner.imagemUrl.startsWith('/assets') 
-            ? partner.imagemUrl 
-            : `http://localhost:3333${partner.imagemUrl}`;
-          imgStyle = `style="background-image: url('${src}')"`;
-        }
-
-        const tagsArray = (partner.tags || '')
-          .split(',')
-          .map(t => t.trim())
-          .filter(Boolean);
-
-        const tagsHtml = tagsArray.map(tag => `
-          <span class="bg-tertiary/10 text-tertiary font-label-sm text-label-sm px-2 py-0.5 rounded-[25px]">${tag}</span>
-        `).join('');
-
+        const logo = partner.imagemUrl
+          ? `<img src="${escP(partnerSrc(partner.imagemUrl))}" alt="" loading="lazy">`
+          : '<span class="material-symbols-outlined" aria-hidden="true">school</span>';
+        const tagsHtml = partnerTags(partner).map(tag => `<span class="partner-tag">${escP(tag)}</span>`).join('');
         return `
-          <div class="bg-surface-container-lowest border border-outline-variant rounded-[25px] p-6 flex gap-6 hover:shadow-sm transition-shadow reveal-stagger-child">
-            <div class="hidden sm:block w-32 h-32 rounded-[25px] bg-surface-container overflow-hidden flex-shrink-0 border border-outline-variant">
-              <div class="bg-cover bg-center w-full h-full grayscale opacity-80 mix-blend-multiply" ${imgStyle}></div>
+          <article class="partner-card partner-card--row reveal-stagger-child">
+            <div class="partner-card__logo partner-card__logo--lg">${logo}</div>
+            <div class="partner-card__body">
+              ${tagsHtml ? `<div class="partner-card__tags">${tagsHtml}</div>` : ''}
+              <h3 class="partner-card__title">${escP(partner.nome)}</h3>
+              <p class="partner-card__desc">${escP(partner.descricao)}</p>
             </div>
-            <div class="flex flex-col justify-center">
-              ${tagsHtml ? `<div class="flex flex-wrap gap-2 mb-2">${tagsHtml}</div>` : ''}
-              <h3 class="font-headline-md text-headline-md text-primary mb-2">${partner.nome}</h3>
-              <p class="font-body-md text-body-md text-on-surface-variant">${partner.descricao}</p>
-            </div>
-          </div>
-        `;
+          </article>`;
       };
 
-      // Função de apoio para renderizar cartão estilo Indústria / Geral
+      // Cartão estilo Indústria / Geral
       const renderIndustryCard = (partner, defaultIcon = 'handshake') => {
-        let imgHtml = `
-          <div class="w-16 h-16 bg-surface-container rounded-[25px] flex items-center justify-center border border-outline-variant overflow-hidden">
-            <span class="material-symbols-outlined text-3xl text-primary">${defaultIcon}</span>
-          </div>
-        `;
-        if (partner.imagemUrl) {
-          const src = partner.imagemUrl.startsWith('http') || partner.imagemUrl.startsWith('/assets') 
-            ? partner.imagemUrl 
-            : `http://localhost:3333${partner.imagemUrl}`;
-          imgHtml = `
-            <div class="w-16 h-16 bg-surface-container rounded-[25px] flex items-center justify-center border border-outline-variant overflow-hidden p-1">
-              <img src="${src}" alt="${partner.nome}" class="w-full h-full object-contain">
-            </div>
-          `;
-        }
-
-        const tagsArray = (partner.tags || '')
-          .split(',')
-          .map(t => t.trim())
-          .filter(Boolean);
-
-        const tagText = tagsArray[0] || partner.categoria || 'Parceria';
-
+        const logo = partner.imagemUrl
+          ? `<img src="${escP(partnerSrc(partner.imagemUrl))}" alt="" loading="lazy">`
+          : `<span class="material-symbols-outlined" aria-hidden="true">${defaultIcon}</span>`;
+        const tagText = partnerTags(partner)[0] || partner.categoria || 'Parceria';
         return `
-          <div class="bg-surface-container-lowest border border-outline-variant rounded-[25px] p-6 flex flex-col h-full hover:border-secondary transition-colors duration-300 relative overflow-hidden group reveal-stagger-child">
-            <div class="absolute top-0 left-0 w-full h-1 bg-secondary transform origin-left scale-x-0 group-hover:scale-x-100 transition-transform duration-300"></div>
-            <div class="flex-grow">
-              <div class="flex justify-between items-start mb-4">
-                ${imgHtml}
-                <span class="bg-surface-container px-2 py-1 rounded-[25px] font-label-sm text-label-sm text-on-surface-variant border border-outline-variant">${tagText}</span>
-              </div>
-              <h3 class="font-headline-md text-headline-md text-primary mb-2">${partner.nome}</h3>
-              <p class="font-body-md text-body-md text-on-surface-variant mb-6">${partner.descricao}</p>
+          <article class="partner-card reveal-stagger-child">
+            <div class="partner-card__top">
+              <div class="partner-card__logo">${logo}</div>
+              <span class="partner-tag">${escP(tagText)}</span>
             </div>
-            <div class="pt-4 border-t border-outline-variant mt-auto">
-              <a href="#seja-parceiro" onclick="abrirModalParceiro()" class="w-full bg-surface hover:bg-surface-container border border-outline text-on-surface-variant font-button text-button py-2 rounded-[25px] transition-colors flex justify-center items-center gap-2">
-                Saber Mais <span class="material-symbols-outlined text-sm">arrow_forward</span>
-              </a>
-            </div>
-          </div>
-        `;
+            <h3 class="partner-card__title">${escP(partner.nome)}</h3>
+            <p class="partner-card__desc">${escP(partner.descricao)}</p>
+            <a href="#seja-parceiro" onclick="abrirModalParceiro()" class="partner-card__link">Saber mais <span class="material-symbols-outlined" aria-hidden="true">arrow_forward</span></a>
+          </article>`;
       };
 
       // 1. Universidades & Academia

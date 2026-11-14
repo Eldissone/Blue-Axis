@@ -154,15 +154,15 @@
                 <div
                     class="gallery-stats grid grid-cols-2 sm:grid-cols-4 gap-4 max-w-4xl mx-auto pt-4 border-t border-white/10">
                     <div class="p-3">
-                        <span class="block text-2xl md:text-3xl font-bold font-editorial text-teal-300">30+</span>
-                        <span class="text-xs uppercase tracking-wider text-slate-300">Actividades Registadas</span>
+                        <span class="block text-2xl md:text-3xl font-bold font-editorial text-teal-300" id="statPhotos">20</span>
+                        <span class="text-xs uppercase tracking-wider text-slate-300">Registos Fotográficos</span>
                     </div>
                     <div class="p-3">
                         <span class="block text-2xl md:text-3xl font-bold font-editorial text-teal-300">100%</span>
                         <span class="text-xs uppercase tracking-wider text-slate-300">Presença no Terreno</span>
                     </div>
                     <div class="p-3">
-                        <span class="block text-2xl md:text-3xl font-bold font-editorial text-teal-300">4</span>
+                        <span class="block text-2xl md:text-3xl font-bold font-editorial text-teal-300" id="statAxes">4</span>
                         <span class="text-xs uppercase tracking-wider text-slate-300">Eixos Estratégicos</span>
                     </div>
                     <div class="p-3">
@@ -208,11 +208,6 @@
                     </button>
                 </div>
 
-                <!-- Info indicator -->
-                <div class="hidden lg:flex items-center gap-2 text-xs text-slate-500 font-medium pr-2">
-                    <span class="material-symbols-outlined text-base text-blue-600">touch_app</span>
-                    Clique em qualquer foto para ampliar
-                </div>
             </div>
         </section>
 
@@ -239,7 +234,7 @@
 
                 <!-- 1: Conferência OMI / AMN -->
                 <div class="gallery-item" data-category="conferencias">
-                    <div class="gallery-card group cursor-pointer" onclick="openLightbox(this)"
+                    <div class="gallery-card group cursor-pointer"
                         data-img="/assets/images/WhatsApp%20Image%202026-10-11%20at%2007.08.10.jpeg"
                         data-title="Conferência Nacional OMI & Mintrans" data-category="Conferências & Governança"
                         data-desc="Participação e condução de debates na Preparação de Angola para a Auditoria da Organização Marítima Internacional (OMI), promovida pela Agência Marítima Nacional.">
@@ -264,7 +259,7 @@
 
                 <!-- 2: Protocolo & Parceria Institucional -->
                 <div class="gallery-item" data-category="conferencias">
-                    <div class="gallery-card group cursor-pointer" onclick="openLightbox(this)"
+                    <div class="gallery-card group cursor-pointer"
                         data-img="/assets/images/WhatsApp%20Image%202026-10-11%20at%2007.08.05%20(1).jpeg"
                         data-title="Assinatura de Acordo Institucional" data-category="Conferências & Governança"
                         data-desc="Formalização de aliança estratégica com lideranças do sector público e privado para impulsionar a Economia Azul em Angola.">
@@ -290,7 +285,7 @@
 
                 <!-- 3: Cooperação Universitária ISPI -->
                 <div class="gallery-item" data-category="capacitacao">
-                    <div class="gallery-card group cursor-pointer" onclick="openLightbox(this)"
+                    <div class="gallery-card group cursor-pointer"
                         data-img="/assets/images/WhatsApp%20Image%202026-10-11%20at%2007.08.05%20(2).jpeg"
                         data-title="Parceria Universitária — ISPI" data-category="Academia & Formação"
                         data-desc="Encontro oficial com o Instituto Superior Politécnico da Huíla (ISPI) no âmbito dos 14 anos de inovação e pesquisa marinho-costeira.">
@@ -315,7 +310,7 @@
 
                 <!-- 4: Vistoria Capitania do Porto e Embarcações -->
                 <div class="gallery-item" data-category="operacoes">
-                    <div class="gallery-card group cursor-pointer" onclick="openLightbox(this)"
+                    <div class="gallery-card group cursor-pointer"
                         data-img="/assets/images/WhatsApp%20Image%202026-10-11%20at%2007.08.08.jpeg"
                         data-title="Vistoria Técnica da Capitania do Porto" data-category="Vistorias & Missões Técnicas"
                         data-desc="Missão de inspecção e auditoria de segurança marítima em embarcações de apoio portuário em coordenação com a Capitania.">
@@ -341,7 +336,7 @@
 
                 <!-- 5: Operação em Pontão & Mar Aberto -->
                 <div class="gallery-item" data-category="operacoes">
-                    <div class="gallery-card group cursor-pointer" onclick="openLightbox(this)"
+                    <div class="gallery-card group cursor-pointer"
                         data-img="/assets/images/WhatsApp%20Image%202026-10-11%20at%2007.08.11%20(1).jpeg"
                         data-title="Atracação e Inspecção no Pontão" data-category="Vistorias & Missões Técnicas"
                         data-desc="Perícia operacional náutica e avaliação de casco em pontão marítimo para embarcações rápidas e de serviço offshore.">
@@ -367,7 +362,7 @@
 
                 <!-- 6: Agrimensura & Topografia Costeira -->
                 <div class="gallery-item" data-category="operacoes">
-                    <div class="gallery-card group cursor-pointer" onclick="openLightbox(this)"
+                    <div class="gallery-card group cursor-pointer"
                         data-img="/assets/images/WhatsApp%20Image%202026-10-11%20at%2007.08.05%20(3).jpeg"
                         data-title="Agrimensura e Levantamento Costeiro" data-category="Vistorias & Missões Técnicas"
                         data-desc="Levantamento geodésico e topográfico com estação total e equipamentos de alta precisão para infraestruturas portuárias.">
@@ -393,7 +388,7 @@
 
                 <!-- 7: Expedição Costeira e Análise de Terreno -->
                 <div class="gallery-item" data-category="operacoes">
-                    <div class="gallery-card group cursor-pointer" onclick="openLightbox(this)"
+                    <div class="gallery-card group cursor-pointer"
                         data-img="/assets/images/WhatsApp%20Image%202026-10-11%20at%2007.08.05.jpeg"
                         data-title="Expedição de Investigação Litoral" data-category="Vistorias & Missões Técnicas"
                         data-desc="Trabalho de campo da equipa técnica em falésias e orla costeira para estudo de viabilidade e impacto ambiental.">
@@ -419,7 +414,7 @@
 
                 <!-- 8: Capacitação Academia Blue Horizon - Sessão Presencial -->
                 <div class="gallery-item" data-category="capacitacao">
-                    <div class="gallery-card group cursor-pointer" onclick="openLightbox(this)"
+                    <div class="gallery-card group cursor-pointer"
                         data-img="/assets/images/WhatsApp%20Image%202026-10-11%20at%2007.08.06%20(1).jpeg"
                         data-title="Formação Executiva Marítima" data-category="Academia & Formação"
                         data-desc="Módulo avançado ministrado a quadros técnicos e operacionais sobre legislação marítima e procedimentos de segurança.">
@@ -445,7 +440,7 @@
 
                 <!-- 9: Workshop Prático em Sala -->
                 <div class="gallery-item" data-category="capacitacao">
-                    <div class="gallery-card group cursor-pointer" onclick="openLightbox(this)"
+                    <div class="gallery-card group cursor-pointer"
                         data-img="/assets/images/WhatsApp%20Image%202026-10-11%20at%2007.08.06%20(2).jpeg"
                         data-title="Workshop de Auditoria & Gestão Portuária" data-category="Academia & Formação"
                         data-desc="Turma activa em dinâmicas de grupo e resolução de estudos de caso para optimização portuária.">
@@ -471,7 +466,7 @@
 
                 <!-- 10: Turma de Profissionais Marítimos -->
                 <div class="gallery-item" data-category="capacitacao">
-                    <div class="gallery-card group cursor-pointer" onclick="openLightbox(this)"
+                    <div class="gallery-card group cursor-pointer"
                         data-img="/assets/images/WhatsApp%20Image%202026-10-11%20at%2007.08.06%20(4).jpeg"
                         data-title="Capacitação de Quadros Nacionais" data-category="Academia & Formação"
                         data-desc="Participantes de diferentes instituições em sessão formativa com foco na sustentabilidade e compliance náutico.">
@@ -497,7 +492,7 @@
 
                 <!-- 11: Cerimónia de Entrega de Certificados -->
                 <div class="gallery-item" data-category="capacitacao">
-                    <div class="gallery-card group cursor-pointer" onclick="openLightbox(this)"
+                    <div class="gallery-card group cursor-pointer"
                         data-img="/assets/images/WhatsApp%20Image%202026-10-11%20at%2007.08.07.jpeg"
                         data-title="Cerimónia de Certificação Profissional" data-category="Academia & Formação"
                         data-desc="Momento solene de outorga de certificados de aproveitamento aos formandos qualificados pelo programa da Blue Horizon.">
@@ -523,7 +518,7 @@
 
                 <!-- 12: Graduação de Formandos da Academia -->
                 <div class="gallery-item" data-category="capacitacao">
-                    <div class="gallery-card group cursor-pointer" onclick="openLightbox(this)"
+                    <div class="gallery-card group cursor-pointer"
                         data-img="/assets/images/WhatsApp%20Image%202026-10-11%20at%2007.08.07%20(1).jpeg"
                         data-title="Encerramento de Módulo com Formandos" data-category="Academia & Formação"
                         data-desc="Homenagem e entrega individual de diplomas aos participantes com presença dos instrutores seniores.">
@@ -549,7 +544,7 @@
 
                 <!-- 13: Green Conference - Feira da Reciclagem -->
                 <div class="gallery-item" data-category="sustentabilidade">
-                    <div class="gallery-card group cursor-pointer" onclick="openLightbox(this)"
+                    <div class="gallery-card group cursor-pointer"
                         data-img="/assets/images/WhatsApp%20Image%202026-10-11%20at%2007.08.09%20(1).jpeg"
                         data-title="Green Conference & Feira da Reciclagem" data-category="Sustentabilidade & Impacto"
                         data-desc="Iniciativa ecossistémica 'Verde nos une, o Futuro nos Conecta' promovendo reciclagem, economia circular e preservação dos oceanos.">
@@ -574,7 +569,7 @@
 
                 <!-- 14: Workshop de Sensibilização Ambiental com Jovens -->
                 <div class="gallery-item" data-category="sustentabilidade">
-                    <div class="gallery-card group cursor-pointer" onclick="openLightbox(this)"
+                    <div class="gallery-card group cursor-pointer"
                         data-img="/assets/images/WhatsApp%20Image%202026-10-11%20at%2007.08.08%20(1).jpeg"
                         data-title="Educação e Consciencialização Marinha" data-category="Sustentabilidade & Impacto"
                         data-desc="Oficina prática de separação de resíduos e educação ecológica com novas gerações e comunidade escolar.">
@@ -600,7 +595,7 @@
 
                 <!-- 15: Campanha Hands Off / Shark Project -->
                 <div class="gallery-item" data-category="sustentabilidade">
-                    <div class="gallery-card group cursor-pointer" onclick="openLightbox(this)"
+                    <div class="gallery-card group cursor-pointer"
                         data-img="/assets/images/WhatsApp%20Image%202026-10-11%20at%2007.08.10%20(4).jpeg"
                         data-title="Hands Off — Preservação da Vida Marinha" data-category="Sustentabilidade & Impacto"
                         data-desc="Campanha de alerta e protecção dos predadores de topo e ecossistemas oceânicos ameaçados.">
@@ -626,7 +621,7 @@
 
                 <!-- 16: Diálogo com Stakeholders e Comunidade Náutica -->
                 <div class="gallery-item" data-category="conferencias">
-                    <div class="gallery-card group cursor-pointer" onclick="openLightbox(this)"
+                    <div class="gallery-card group cursor-pointer"
                         data-img="/assets/images/WhatsApp%20Image%202026-10-11%20at%2007.08.09%20(2).jpeg"
                         data-title="Fórum de Liderança Marítima" data-category="Conferências & Governança"
                         data-desc="Mesa-redonda com especialistas e tomadores de decisão em políticas costeiras e investimento náutico.">
@@ -652,7 +647,7 @@
 
                 <!-- 17: Inspecção Operacional em Embarcações -->
                 <div class="gallery-item" data-category="operacoes">
-                    <div class="gallery-card group cursor-pointer" onclick="openLightbox(this)"
+                    <div class="gallery-card group cursor-pointer"
                         data-img="/assets/images/WhatsApp%20Image%202026-10-11%20at%2007.08.11.jpeg"
                         data-title="Auditoria de Conformidade a Bordo" data-category="Vistorias & Missões Técnicas"
                         data-desc="Verificação rigorosa de equipamentos salva-vidas, comunicações e segurança a bordo de navios e rebocadores.">
@@ -677,7 +672,7 @@
 
                 <!-- 18: Sessão de Aula Teórica e Legislação -->
                 <div class="gallery-item" data-category="capacitacao">
-                    <div class="gallery-card group cursor-pointer" onclick="openLightbox(this)"
+                    <div class="gallery-card group cursor-pointer"
                         data-img="/assets/images/WhatsApp%20Image%202026-10-11%20at%2007.08.06%20(3).jpeg"
                         data-title="Direito do Mar & Legislação Portuária" data-category="Academia & Formação"
                         data-desc="Transmissão de conhecimentos jurídicos internacionais e regulamentos marítimos em vigor no ordenamento jurídico angolano.">
@@ -702,7 +697,7 @@
 
                 <!-- 19: Formação Prática de Operações e Vistoria -->
                 <div class="gallery-item" data-category="capacitacao">
-                    <div class="gallery-card group cursor-pointer" onclick="openLightbox(this)"
+                    <div class="gallery-card group cursor-pointer"
                         data-img="/assets/images/WhatsApp%20Image%202026-10-11%20at%2007.08.07%20(3).jpeg"
                         data-title="Prática de Peritagem Naval" data-category="Academia & Formação"
                         data-desc="Capacitação aplicada de peritos e inspetores para o diagnóstico de avarias e relatórios de conformidade.">
@@ -727,7 +722,7 @@
 
                 <!-- 20: Reconhecimento e Fecho de Formações -->
                 <div class="gallery-item" data-category="capacitacao">
-                    <div class="gallery-card group cursor-pointer" onclick="openLightbox(this)"
+                    <div class="gallery-card group cursor-pointer"
                         data-img="/assets/images/WhatsApp%20Image%202026-10-11%20at%2007.08.07%20(4).jpeg"
                         data-title="Quadro de Honra — Academia Blue Horizon" data-category="Academia & Formação"
                         data-desc="Celebração dos formandos graduados com mérito na conclusão das jornadas de capacitação técnica marítima.">
@@ -797,7 +792,7 @@
     </main>
 
     <!-- LIGHTBOX MODAL -->
-    <div id="lightboxModal"
+    <div id="lightboxModal" role="dialog" aria-modal="true" aria-label="Visualizador de fotos"
         class="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 md:p-10 bg-slate-950/90">
 
         <!-- Botão Flutuante Superior de Sair / Fechar -->
@@ -947,6 +942,18 @@
         if (countAll) {
             countAll.textContent = galleryItems.length;
         }
+        const statPhotos = document.getElementById('statPhotos');
+        if (statPhotos) statPhotos.textContent = galleryItems.length;
+        const statAxes = document.getElementById('statAxes');
+        const categoriesSet = new Set(Array.from(galleryItems, (i) => i.dataset.category));
+        if (statAxes) statAxes.textContent = categoriesSet.size;
+        // Contagem em cada filtro de categoria
+        filterButtons.forEach((btn) => {
+            const f = btn.dataset.filter;
+            if (f === 'all') return;
+            const n = Array.from(galleryItems).filter((i) => i.dataset.category === f).length;
+            btn.insertAdjacentHTML('beforeend', ` <span class="opacity-60">(${n})</span>`);
+        });
 
         filterButtons.forEach(btn => {
             btn.addEventListener('click', () => {
@@ -989,6 +996,7 @@
         // Lightbox Logic
         let activeGalleryList = [];
         let currentLightboxIndex = 0;
+        let lastFocusedCard = null;
 
         function updateActiveList() {
             activeGalleryList = Array.from(document.querySelectorAll('.gallery-item:not(.hidden) .gallery-card'));
@@ -1001,8 +1009,10 @@
 
             showModalData(cardElement);
             const modal = document.getElementById('lightboxModal');
+            lastFocusedCard = cardElement;
             modal.classList.add('active');
             document.body.style.overflow = 'hidden';
+            modal.querySelector('button').focus();
         }
         window.openLightbox = openLightbox;
 
@@ -1013,6 +1023,9 @@
             const desc = cardElement.getAttribute('data-desc');
 
             document.getElementById('modalImg').src = img;
+            document.getElementById('modalImg').alt = title || '';
+            document.getElementById('modalImg').parentElement.style.setProperty('--lb-bg', `url("${img}")`);
+            [1, -1].forEach((d) => { const n = activeGalleryList[(currentLightboxIndex + d + activeGalleryList.length) % activeGalleryList.length]; if (n) new Image().src = n.getAttribute('data-img'); });
             document.getElementById('modalTitle').textContent = title || '';
             document.getElementById('modalCategory').textContent = cat || 'Registo';
             document.getElementById('modalDesc').textContent = desc || '';
@@ -1023,6 +1036,7 @@
             const modal = document.getElementById('lightboxModal');
             modal.classList.remove('active');
             document.body.style.overflow = '';
+            if (lastFocusedCard) lastFocusedCard.focus({ preventScroll: true });
         }
         window.closeLightbox = closeLightbox;
 
@@ -1037,7 +1051,14 @@
         // mesmo que outros scripts do layout sejam alterados.
         galleryItems.forEach((item) => {
             const card = item.querySelector('.gallery-card');
-            if (card) card.addEventListener('click', () => openLightbox(card));
+            if (!card) return;
+            card.setAttribute('tabindex', '0');
+            card.setAttribute('role', 'button');
+            card.setAttribute('aria-label', `Ampliar foto: ${card.dataset.title || ''}`);
+            card.addEventListener('click', () => openLightbox(card));
+            card.addEventListener('keydown', (e) => {
+                if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openLightbox(card); }
+            });
         });
 
         // Keyboard controls

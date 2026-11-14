@@ -371,3 +371,134 @@
   .course-card:hover,
   .news-card:hover { transform: none; }
 }
+
+/* ---------- Parceiros ---------- */
+.partner-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  padding: 1.5rem;
+  border: 1px solid var(--card-border);
+  border-radius: var(--card-radius);
+  background: #fff;
+  box-shadow: var(--card-shadow);
+  transition: transform 260ms cubic-bezier(.22, 1, .36, 1), box-shadow 260ms ease, border-color 260ms ease;
+}
+
+.partner-card:hover,
+.partner-card:focus-within {
+  transform: translateY(-0.3rem);
+  border-color: rgba(18, 181, 246, 0.55);
+  box-shadow: var(--card-shadow-hover);
+}
+
+.partner-card--row {
+  flex-direction: row;
+  align-items: center;
+  gap: 1.5rem;
+}
+
+.partner-card__top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-bottom: 1.1rem;
+}
+
+.partner-card__logo {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 4rem;
+  height: 4rem;
+  padding: 0.35rem;
+  overflow: hidden;
+  border-radius: 1rem;
+  background: #f1f6fa;
+  color: var(--card-navy);
+}
+
+.partner-card__logo--lg { width: 7rem; height: 7rem; padding: 0.6rem; }
+.partner-card__logo img { width: 100%; height: 100%; object-fit: contain; }
+.partner-card__logo .material-symbols-outlined { font-size: 1.9rem; }
+
+.partner-tag {
+  display: inline-block;
+  padding: 0.25rem 0.7rem;
+  border-radius: 999px;
+  color: #00658d;
+  background: #e6f4fb;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+}
+
+.partner-card__tags { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-bottom: 0.6rem; }
+
+.partner-card__title {
+  margin: 0 0 0.5rem;
+  color: var(--card-navy);
+  font-size: 1.25rem;
+  font-weight: 700;
+  line-height: 1.25;
+}
+
+.partner-card__desc {
+  margin: 0;
+  flex: 1;
+  color: var(--card-muted);
+  font-size: 0.95rem;
+  line-height: 1.55;
+}
+
+.partner-card__link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  margin-top: 1.25rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--card-border);
+  color: var(--card-navy);
+  font-weight: 700;
+  transition: gap 200ms ease, color 200ms ease;
+}
+
+.partner-card__link:hover,
+.partner-card__link:focus-visible { gap: 0.75rem; color: #00658d; }
+
+@media (max-width: 640px) {
+  .partner-card--row { flex-direction: column; align-items: flex-start; }
+  .partner-card__logo--lg { width: 4.5rem; height: 4.5rem; }
+}
+
+/* ---------- Cartões de serviço (imagem com overlay) ---------- */
+.service-card {
+  border-radius: var(--card-radius);
+  box-shadow: var(--card-shadow);
+  transition: transform 260ms cubic-bezier(.22, 1, .36, 1), box-shadow 260ms ease;
+}
+
+.service-card:hover,
+.service-card:focus-within {
+  transform: translateY(-0.3rem);
+  box-shadow: var(--card-shadow-hover);
+}
+
+.service-card-content a {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  transition: background-color 200ms ease, color 200ms ease, gap 200ms ease;
+}
+
+.service-card-content a .material-symbols-outlined { font-size: 1.1rem; }
+.service-card-content a:hover,
+.service-card-content a:focus-visible { gap: 0.7rem; }
+.service-card-content a:focus-visible { outline: 3px solid rgba(255, 255, 255, 0.6); outline-offset: 2px; }
+
+@media (prefers-reduced-motion: reduce) {
+  .partner-card, .service-card { transition: none; }
+  .partner-card:hover, .service-card:hover { transform: none; }
+}
