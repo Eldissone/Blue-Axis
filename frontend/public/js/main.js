@@ -60,6 +60,9 @@ window.initCarousel = function() {
         heroCarousel.parentNode.replaceChild(newHeroCarousel, heroCarousel);
         heroCarousel = newHeroCarousel; // Update reference
         // O clone traz os controlos da inicialização anterior: remover para não duplicar nem manter contagem antiga.
+        // Os pontos vivem dentro dos controlos (entre as setas): devolvê-los ao hero antes de remover.
+        const pontosGuardados = heroCarousel.querySelector('.hero-carousel-controls .hero-carousel-dots');
+        if (pontosGuardados) heroCarousel.appendChild(pontosGuardados);
         heroCarousel.querySelectorAll('.hero-carousel-controls').forEach((el) => el.remove());
 
         const slides = Array.from(heroCarousel.querySelectorAll('.hero-slide'));
@@ -80,6 +83,9 @@ window.initCarousel = function() {
                 '<button type="button" class="hero-carousel-arrow" data-hero-prev aria-label="Imagem anterior"><span class="material-symbols-outlined" aria-hidden="true">arrow_back</span></button>' +
                 '<button type="button" class="hero-carousel-arrow" data-hero-next aria-label="Próxima imagem"><span class="material-symbols-outlined" aria-hidden="true">arrow_forward</span></button>';
             heroCarousel.appendChild(controls);
+            // Pontos entre as setas: [←] • • [→]
+            const pontos = heroCarousel.querySelector('.hero-carousel-dots');
+            if (pontos) controls.insertBefore(pontos, controls.querySelector('[data-hero-next]'));
             controls.querySelector('[data-hero-prev]').addEventListener('click', () => go(-1));
             controls.querySelector('[data-hero-next]').addEventListener('click', () => go(1));
         }

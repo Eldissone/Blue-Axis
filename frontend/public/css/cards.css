@@ -521,7 +521,7 @@
 .course-card__link:hover { text-decoration: underline; }
 
 /* Controlos do hero (anterior / seguinte + contador) */
-.hero-carousel-controls { position: absolute; left: 50%; bottom: clamp(1.25rem, 5vh, 2.75rem); z-index: 10; display: flex; align-items: center; gap: 1rem; transform: translateX(-50%); }
+.hero-carousel-controls { position: absolute; left: 50%; bottom: 1.25rem; z-index: 10; display: flex; align-items: center; gap: 1rem; transform: translateX(-50%); }
 .hero-carousel-arrow { display: grid; place-items: center; width: 2.75rem; height: 2.75rem; padding: 0; border: 0; border-radius: 50%; color: #fff; background: rgba(255, 255, 255, .14); cursor: pointer; transition: background-color .2s, color .2s, transform .2s; }
 .hero-carousel-arrow:hover { background: #fff; color: #024792; }
 .hero-carousel-arrow:active { transform: scale(.92); }
@@ -535,7 +535,6 @@
 
 /* Tablet e telemóvel: setas em baixo, com espaço reservado para não tapar os botões do hero */
 @media (max-width: 1099px) { .hero.hero-carousel { padding-bottom: 11.5rem; } }
-/* Desktop: setas no lado direito (zona livre do texto), centradas na vertical */
-@media (min-width: 1100px) {
-  .hero-carousel-controls { left: auto; right: clamp(1rem, 3vw, 3.5rem); bottom: auto; top: 50%; transform: translateY(-50%); }
-}
+
+/* Pontos dentro dos controlos: em linha, entre as setas */
+.hero-carousel-controls .hero-carousel-dots { position: static; left: auto; top: auto; bottom: auto; transform: none; display: flex; flex-direction: row; align-items: center; gap: .6rem; }
