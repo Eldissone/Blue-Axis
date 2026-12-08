@@ -179,7 +179,6 @@ document.addEventListener('DOMContentLoaded', async () => {
                   <article class="service-card ${cardClass} reveal-stagger-child">
                     ${imageHtml}
                     <div class="service-card-content">
-                      <span class="service-card-icon material-symbols-outlined" aria-hidden="true">${icon}</span>
                       <h3>${servico.titulo}</h3>
                       <p>${servico.descricao || 'Serviço oferecido pela Blue Horizon.'}</p>
                       <a href="javascript:void(0)" onclick="if(typeof abrirModalInscricao === 'function'){ abrirModalInscricao('${tituloEscapado}'); } else { window.location.href = '/academia'; }" role="button">Inscrição para o curso <span class="material-symbols-outlined" aria-hidden="true">arrow_forward</span></a>
