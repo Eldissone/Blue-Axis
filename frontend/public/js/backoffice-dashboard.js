@@ -536,14 +536,31 @@ document.addEventListener('DOMContentLoaded', () => {
     if (faq.length) d.faq = faq;
     return Object.keys(d).length ? d : null;
   }
-  function preencherDetalhes(d, p = 'servico') {
-    d = d || {};
-    document.getElementById(p + 'Resumo').value = d.resumo || '';
-    document.getElementById(p + 'Publico').value = (d.publico || []).join('\n');
-    document.getElementById(p + 'Resultados').value = (d.resultados || []).join('\n');
-    document.getElementById(p + 'Modulos').value = modulosParaTexto(d.modulos);
-    document.getElementById(p + 'Saidas').value = (d.saidas || []).join('\n');
-    document.getElementById(p + 'Faq').value = (d.faq || []).map(p => p.join(' | ')).join('\n');
+  // Conteúdo padrão que o site mostra quando o banco não tem detalhes (js/curso-content.js).
+  const normTitulo = (t) => String(t || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().trim();
+  function descLimpa(desc, titulo) {
+    let t = String(desc || '').trim();
+    const h = Math.floor(t.length / 2);
+    if (t.length > 6 && t.slice(0, h).trim() === t.slice(h).trim()) t = t.slice(0, h).trim();
+    return normTitulo(t) === normTitulo(titulo) ? '' : t;
+  }
+  function padroesDoCurso(item) {
+    const base = window.CURSO_DEFAULT || {};
+    const esp = (window.CURSO_CONTEUDO || {})[normTitulo(item && item.titulo)] || {};
+    const m = { ...base, ...esp };
+    if (!m.resumo && item) m.resumo = descLimpa(item.descricao, item.titulo);
+    return m;
+  }
+  function preencherDetalhes(d, p = 'servico', item = null) {
+    // Campo guardado no banco tem prioridade; vazio -> mostra o padrão do site para editar.
+    const pad = item ? padroesDoCurso(item) : {};
+    const v = (k) => (d && d[k] != null ? d[k] : pad[k]);
+    document.getElementById(p + 'Resumo').value = v('resumo') || '';
+    document.getElementById(p + 'Publico').value = (v('publico') || []).join('\n');
+    document.getElementById(p + 'Resultados').value = (v('resultados') || []).join('\n');
+    document.getElementById(p + 'Modulos').value = modulosParaTexto(v('modulos'));
+    document.getElementById(p + 'Saidas').value = (v('saidas') || []).join('\n');
+    document.getElementById(p + 'Faq').value = (v('faq') || []).map((q) => q.join(' | ')).join('\n');
   }
 
   // --- MODAL SERVIÇO ---
@@ -565,7 +582,7 @@ document.addEventListener('DOMContentLoaded', () => {
     document.getElementById('servicoDescricao').value = servico.descricao;
     document.getElementById('servicoAtivo').checked = servico.ativo;
     document.getElementById('servicoImagem').required = false;
-    preencherDetalhes(servico.detalhes);
+    preencherDetalhes(servico.detalhes, 'servico', servico);
 
     if (servico.iconeUrl) {
       document.getElementById('servicoPreview').src = `http://localhost:3333${servico.iconeUrl}`;
@@ -644,7 +661,7 @@ document.addEventListener('DOMContentLoaded', () => {
     document.getElementById('cursoCertificadora').value = curso.certificadora;
     document.getElementById('cursoAtivo').checked = curso.ativo;
     document.getElementById('cursoImagem').required = false;
-    preencherDetalhes(curso.detalhes, 'curso');
+    preencherDetalhes(curso.detalhes, 'curso', curso);
 
     if (curso.imagemUrl) {
       document.getElementById('cursoPreview').src = `http://localhost:3333${curso.imagemUrl}`;

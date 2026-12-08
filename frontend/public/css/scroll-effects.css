@@ -80,9 +80,9 @@
     z-index: 1000;
 }
 
-.scroll-progress-bar {
+/* .scroll-progress-bar {
     height: 100%;
     width: 0%;
     background: var(--cyan);
     transition: width 0.1s ease-out;
-}
+} */
