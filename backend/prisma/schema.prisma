@@ -116,6 +116,7 @@ model Servico {
   area         String?  @default("Outras Áreas")
   descricao    String
   iconeUrl     String?
+  detalhes     Json?
   ativo        Boolean  @default(true)
   criadoEm     DateTime @default(now())
   atualizadoEm DateTime @updatedAt

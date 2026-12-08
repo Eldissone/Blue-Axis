@@ -385,7 +385,7 @@
 
   <!-- Modal Servico -->
   <div id="modalServico" style="z-index: 9999;" class="hidden fixed inset-0 bg-black/50 flex items-center justify-center p-4 overflow-y-auto">
-    <div class="bg-white rounded-2xl w-full max-w-md p-6 max-h-[90vh] overflow-y-auto">
+    <div class="bg-white rounded-2xl w-full max-w-2xl p-6 max-h-[90vh] overflow-y-auto">
       <div class="flex justify-between items-center mb-4">
         <h2 class="text-xl font-bold text-primary">Novo Serviço</h2>
         <button onclick="fecharModalServico()" class="text-gray-400 hover:text-gray-600"><span class="material-symbols-outlined">close</span></button>
@@ -419,6 +419,34 @@
           <label class="block text-sm font-semibold text-gray-700 mb-1">Descrição</label>
           <textarea id="servicoDescricao" required rows="3" class="w-full px-4 py-2 bg-gray-50 border border-gray-200 rounded-xl focus:ring-2 focus:ring-primary outline-none"></textarea>
         </div>
+        <fieldset class="border border-gray-200 rounded-xl p-4 space-y-4">
+          <legend class="px-2 text-sm font-bold text-primary">Página de detalhes do curso (opcional)</legend>
+          <p class="text-xs text-gray-500">Campos vazios usam o conteúdo padrão do site.</p>
+        <div>
+          <label class="block text-sm font-semibold text-gray-700 mb-1">Resumo (texto de apresentação)</label>
+          <textarea id="servicoResumo" rows="3" placeholder="Parágrafo curto que aparece no topo da página do curso" class="w-full px-4 py-2 bg-gray-50 border border-gray-200 rounded-xl focus:ring-2 focus:ring-primary outline-none text-sm"></textarea>
+        </div>
+        <div>
+          <label class="block text-sm font-semibold text-gray-700 mb-1">Para quem é (um por linha)</label>
+          <textarea id="servicoPublico" rows="3" placeholder="Profissionais do sector portuário" class="w-full px-4 py-2 bg-gray-50 border border-gray-200 rounded-xl focus:ring-2 focus:ring-primary outline-none text-sm"></textarea>
+        </div>
+        <div>
+          <label class="block text-sm font-semibold text-gray-700 mb-1">O que vai aprender (um por linha)</label>
+          <textarea id="servicoResultados" rows="4" placeholder="Planear operações de cais" class="w-full px-4 py-2 bg-gray-50 border border-gray-200 rounded-xl focus:ring-2 focus:ring-primary outline-none text-sm"></textarea>
+        </div>
+        <div>
+          <label class="block text-sm font-semibold text-gray-700 mb-1">Módulos</label>
+          <textarea id="servicoModulos" rows="9" placeholder="# Título do módulo | descrição curta&#10;- tópico 1&#10;- tópico 2&#10;&#10;# Outro módulo | descrição&#10;- tópico" class="w-full px-4 py-2 bg-gray-50 border border-gray-200 rounded-xl focus:ring-2 focus:ring-primary outline-none text-sm"></textarea>
+        </div>
+        <div>
+          <label class="block text-sm font-semibold text-gray-700 mb-1">Saídas profissionais (uma por linha)</label>
+          <textarea id="servicoSaidas" rows="3" placeholder="Gestor de terminal" class="w-full px-4 py-2 bg-gray-50 border border-gray-200 rounded-xl focus:ring-2 focus:ring-primary outline-none text-sm"></textarea>
+        </div>
+        <div>
+          <label class="block text-sm font-semibold text-gray-700 mb-1">Perguntas frequentes (Pergunta | Resposta, uma por linha)</label>
+          <textarea id="servicoFaq" rows="3" placeholder="Recebo certificado? | Sim, ao concluir a avaliação." class="w-full px-4 py-2 bg-gray-50 border border-gray-200 rounded-xl focus:ring-2 focus:ring-primary outline-none text-sm"></textarea>
+        </div>
+        </fieldset>
         <div>
            <label class="inline-flex items-center gap-2">
               <input type="checkbox" id="servicoAtivo" checked class="form-checkbox h-5 w-5 text-primary rounded border-gray-300">

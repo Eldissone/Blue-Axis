@@ -1,0 +1,23 @@
+
+> backend@1.0.0 dev
+> nodemon server.js
+
+[33m[nodemon] 3.1.14[39m
+[33m[nodemon] to restart at any time, enter `rs`[39m
+[33m[nodemon] watching path(s): *.*[39m
+[33m[nodemon] watching extensions: js,mjs,cjs,json[39m
+[32m[nodemon] starting `node server.js`[39m
+Server is running on port 3333
+Error: Detalhes inválidos
+    at normalizarDetalhes (file:///C:/Users/Evilonga/Blue-Axis/backend/src/adapters/controllers/servico.controller.js:10:50)
+    at ServicoController.atualizar (file:///C:/Users/Evilonga/Blue-Axis/backend/src/adapters/controllers/servico.controller.js:72:21)
+    at file:///C:/Users/Evilonga/Blue-Axis/backend/src/infrastructure/http/routes.js:184:103
+    at Layer.handleRequest (C:\Users\Evilonga\Blue-Axis\backend\node_modules\router\lib\layer.js:152:17)
+    at next (C:\Users\Evilonga\Blue-Axis\backend\node_modules\router\lib\route.js:157:13)
+    at AsyncResource.runInAsyncScope (node:async_hooks:227:14)
+    at next (C:\Users\Evilonga\Blue-Axis\backend\node_modules\multer\lib\make-middleware.js:73:16)
+    at done (C:\Users\Evilonga\Blue-Axis\backend\node_modules\multer\lib\make-middleware.js:168:7)
+    at indicateDone (C:\Users\Evilonga\Blue-Axis\backend\node_modules\multer\lib\make-middleware.js:172:68)
+    at Multipart.<anonymous> (C:\Users\Evilonga\Blue-Axis\backend\node_modules\multer\lib\make-middleware.js:432:7) {
+  status: 400
+}

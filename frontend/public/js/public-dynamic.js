@@ -181,7 +181,7 @@ document.addEventListener('DOMContentLoaded', async () => {
                     <div class="service-card-content">
                       <h3>${servico.titulo}</h3>
                       <p>${servico.descricao || 'Serviço oferecido pela Blue Horizon.'}</p>
-                      <a href="javascript:void(0)" onclick="if(typeof abrirModalInscricao === 'function'){ abrirModalInscricao('${tituloEscapado}'); } else { window.location.href = '/academia'; }" role="button">Inscrição para o curso <span class="material-symbols-outlined" aria-hidden="true">arrow_forward</span></a>
+                      <a href="/curso?id=${servico.id}">Ver detalhes do curso <span class="material-symbols-outlined" aria-hidden="true">arrow_forward</span></a>
                     </div>
                   </article>
                 `;

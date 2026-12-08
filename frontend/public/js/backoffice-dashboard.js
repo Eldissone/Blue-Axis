@@ -493,6 +493,45 @@ document.addEventListener('DOMContentLoaded', () => {
     finally { setButtonLoading(document.getElementById('formBanner'), false); }
   });
 
+  // --- Detalhes do curso: conversão texto <-> JSON ---
+  const linhas = (id) => document.getElementById(id).value.split('\n').map(l => l.trim()).filter(Boolean);
+  function modulosParaTexto(mods) {
+    return (mods || []).map(m => `# ${m.t}${m.d ? ' | ' + m.d : ''}\n` + (m.topicos || []).map(t => `- ${t}`).join('\n')).join('\n\n');
+  }
+  function textoParaModulos(txt) {
+    const mods = [];
+    txt.split('\n').map(l => l.trim()).filter(Boolean).forEach(l => {
+      if (l.startsWith('#')) {
+        const [t, ...d] = l.replace(/^#\s*/, '').split('|');
+        mods.push({ t: t.trim(), d: d.join('|').trim(), topicos: [] });
+      } else if (mods.length) {
+        mods[mods.length - 1].topicos.push(l.replace(/^[-•*]\s*/, ''));
+      }
+    });
+    return mods.filter(m => m.t);
+  }
+  function lerDetalhes() {
+    const d = {};
+    const resumo = document.getElementById('servicoResumo').value.trim();
+    if (resumo) d.resumo = resumo;
+    const publico = linhas('servicoPublico'); if (publico.length) d.publico = publico;
+    const resultados = linhas('servicoResultados'); if (resultados.length) d.resultados = resultados;
+    const modulos = textoParaModulos(document.getElementById('servicoModulos').value); if (modulos.length) d.modulos = modulos;
+    const saidas = linhas('servicoSaidas'); if (saidas.length) d.saidas = saidas;
+    const faq = linhas('servicoFaq').map(l => l.split('|')).filter(p => p.length >= 2).map(p => [p[0].trim(), p.slice(1).join('|').trim()]);
+    if (faq.length) d.faq = faq;
+    return Object.keys(d).length ? d : null;
+  }
+  function preencherDetalhes(d) {
+    d = d || {};
+    document.getElementById('servicoResumo').value = d.resumo || '';
+    document.getElementById('servicoPublico').value = (d.publico || []).join('\n');
+    document.getElementById('servicoResultados').value = (d.resultados || []).join('\n');
+    document.getElementById('servicoModulos').value = modulosParaTexto(d.modulos);
+    document.getElementById('servicoSaidas').value = (d.saidas || []).join('\n');
+    document.getElementById('servicoFaq').value = (d.faq || []).map(p => p.join(' | ')).join('\n');
+  }
+
   // --- MODAL SERVIÇO ---
   window.criarServico = function() {
     document.getElementById('servicoId').value = '';
@@ -500,6 +539,7 @@ document.addEventListener('DOMContentLoaded', () => {
     document.getElementById('modalServico').classList.remove('hidden');
     document.getElementById('servicoPreviewContainer').classList.add('hidden');
     document.getElementById('formServico').reset();
+    preencherDetalhes(null);
   }
   
   window.editarServico = function(id) {
@@ -511,6 +551,7 @@ document.addEventListener('DOMContentLoaded', () => {
     document.getElementById('servicoDescricao').value = servico.descricao;
     document.getElementById('servicoAtivo').checked = servico.ativo;
     document.getElementById('servicoImagem').required = false;
+    preencherDetalhes(servico.detalhes);
 
     if (servico.iconeUrl) {
       document.getElementById('servicoPreview').src = `http://localhost:3333${servico.iconeUrl}`;
@@ -537,6 +578,7 @@ document.addEventListener('DOMContentLoaded', () => {
     formData.append('area', area);
     formData.append('descricao', descricao);
     formData.append('ativo', ativo);
+    formData.append('detalhes', JSON.stringify(lerDetalhes()));
     if (fileInput.files[0]) {
       formData.append('imagem', fileInput.files[0]);
     }
