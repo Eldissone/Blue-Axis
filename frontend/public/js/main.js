@@ -59,6 +59,8 @@ window.initCarousel = function() {
         const newHeroCarousel = heroCarousel.cloneNode(true);
         heroCarousel.parentNode.replaceChild(newHeroCarousel, heroCarousel);
         heroCarousel = newHeroCarousel; // Update reference
+        // O clone traz os controlos da inicialização anterior: remover para não duplicar nem manter contagem antiga.
+        heroCarousel.querySelectorAll('.hero-carousel-controls').forEach((el) => el.remove());
 
         const slides = Array.from(heroCarousel.querySelectorAll('.hero-slide'));
         const textSlides = Array.from(heroCarousel.querySelectorAll('.hero-copy-slide'));
@@ -68,6 +70,18 @@ window.initCarousel = function() {
         
         if (window.heroAutoplayId) {
             window.clearInterval(window.heroAutoplayId);
+        }
+
+        // Controlos anterior/seguinte (só com 2+ slides). Criados aqui porque os slides podem vir da API.
+        if (slides.length > 1) {
+            const controls = document.createElement('div');
+            controls.className = 'hero-carousel-controls';
+            controls.innerHTML =
+                '<button type="button" class="hero-carousel-arrow" data-hero-prev aria-label="Imagem anterior"><span class="material-symbols-outlined" aria-hidden="true">arrow_back</span></button>' +
+                '<button type="button" class="hero-carousel-arrow" data-hero-next aria-label="Próxima imagem"><span class="material-symbols-outlined" aria-hidden="true">arrow_forward</span></button>';
+            heroCarousel.appendChild(controls);
+            controls.querySelector('[data-hero-prev]').addEventListener('click', () => go(-1));
+            controls.querySelector('[data-hero-next]').addEventListener('click', () => go(1));
         }
 
         const showSlide = (nextIndex) => {
@@ -107,6 +121,13 @@ window.initCarousel = function() {
             activeIndex = nextIndex;
         };
 
+        // Navegação circular; reinicia o autoplay para não saltar logo a seguir ao clique.
+        function go(step) {
+            showSlide((activeIndex + step + slides.length) % slides.length);
+            stopAutoplay();
+            startAutoplay();
+        }
+
         const stopAutoplay = () => {
             window.clearInterval(window.heroAutoplayId);
             window.heroAutoplayId = undefined;
@@ -126,6 +147,21 @@ window.initCarousel = function() {
                 startAutoplay();
             });
         });
+
+        // Teclado (setas) quando o foco está no carrossel e gesto de deslizar no telemóvel.
+        heroCarousel.addEventListener('keydown', (e) => {
+            if (slides.length < 2 || e.altKey || e.ctrlKey || e.metaKey) return;
+            if (e.key === 'ArrowLeft') { e.preventDefault(); go(-1); }
+            if (e.key === 'ArrowRight') { e.preventDefault(); go(1); }
+        });
+        let touchX = null, touchY = null;
+        heroCarousel.addEventListener('touchstart', (e) => { touchX = e.touches[0].clientX; touchY = e.touches[0].clientY; }, { passive: true });
+        heroCarousel.addEventListener('touchend', (e) => {
+            if (touchX === null || slides.length < 2) return;
+            const dx = e.changedTouches[0].clientX - touchX, dy = e.changedTouches[0].clientY - touchY;
+            touchX = touchY = null;
+            if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.5) go(dx < 0 ? 1 : -1);
+        }, { passive: true });
 
         heroCarousel.addEventListener('mouseenter', stopAutoplay);
         heroCarousel.addEventListener('mouseleave', startAutoplay);
