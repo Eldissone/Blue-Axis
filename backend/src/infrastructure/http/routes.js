@@ -82,6 +82,9 @@ import { CriarCursoUseCase } from '../../use-cases/backoffice/criar-curso.use-ca
 import { ListarCursosUseCase } from '../../use-cases/backoffice/listar-cursos.use-case.js';
 import { AtualizarCursoUseCase } from '../../use-cases/backoffice/atualizar-curso.use-case.js';
 import { ListarCursosAtivosUseCase } from '../../use-cases/publico/listar-cursos-ativos.use-case.js';
+import { DeletarBannerUseCase } from '../../use-cases/backoffice/deletar-banner.use-case.js';
+import { DeletarCursoUseCase } from '../../use-cases/backoffice/deletar-curso.use-case.js';
+import { DeletarServicoUseCase } from '../../use-cases/backoffice/deletar-servico.use-case.js';
 import { CursoController } from '../../adapters/controllers/curso.controller.js';
 
 import { PrismaParceiroInstitucionalRepository } from '../../adapters/repositories/prisma-parceiroInstitucional.repository.js';
@@ -120,10 +123,10 @@ const inscricaoController = new InscricaoCursoController(new CriarInscricaoCurso
 const consultoriaController = new SolicitacaoConsultoriaController(new CriarSolicitacaoConsultoriaUseCase(repoConsultoria), new ListarSolicitacaoConsultoriaUseCase(repoConsultoria));
 const parceiroController = new PerfilParceiroController(new CriarPerfilParceiroUseCase(repoParceiro), new ListarPerfilParceiroUseCase(repoParceiro));
 const oportunidadeController = new OportunidadeController(new CriarOportunidadeUseCase(repoOportunidade), new ListarOportunidadeUseCase(repoOportunidade));
-const bannerController = new BannerController(new CriarBannerUseCase(repoBanner), new ListarBannerUseCase(repoBanner), new AtualizarBannerUseCase(repoBanner));
-const servicoController = new ServicoController(new CriarServicoUseCase(repoServico), new ListarServicoUseCase(repoServico), new AtualizarServicoUseCase(repoServico));
+const bannerController = new BannerController(new CriarBannerUseCase(repoBanner), new ListarBannerUseCase(repoBanner), new AtualizarBannerUseCase(repoBanner), new DeletarBannerUseCase(repoBanner));
+const servicoController = new ServicoController(new CriarServicoUseCase(repoServico), new ListarServicoUseCase(repoServico), new AtualizarServicoUseCase(repoServico), new DeletarServicoUseCase(repoServico));
 const newsletterController = new NewsletterController(new CriarNewsletterUseCase(repoNewsletter), new ListarNewsletterUseCase(repoNewsletter));
-const cursoController = new CursoController(new CriarCursoUseCase(repoCurso), new ListarCursosUseCase(repoCurso), new AtualizarCursoUseCase(repoCurso), new ListarCursosAtivosUseCase(repoCurso));
+const cursoController = new CursoController(new CriarCursoUseCase(repoCurso), new ListarCursosUseCase(repoCurso), new AtualizarCursoUseCase(repoCurso), new ListarCursosAtivosUseCase(repoCurso), new DeletarCursoUseCase(repoCurso));
 const parceiroInstitucionalController = new ParceiroInstitucionalController(
   new CriarParceiroInstitucionalUseCase(repoParceiroInstitucional),
   new ListarParceiroInstitucionalUseCase(repoParceiroInstitucional),
@@ -179,13 +182,16 @@ routes.get('/backoffice/newsletter', (req, res, next) => newsletterController.li
 routes.get('/backoffice/banners', (req, res, next) => bannerController.listar(req, res, next));
 routes.post('/backoffice/banners', upload.single('imagem'), (req, res, next) => bannerController.criar(req, res, next));
 routes.put('/backoffice/banners/:id', upload.single('imagem'), (req, res, next) => bannerController.atualizar(req, res, next));
+routes.delete('/backoffice/banners/:id', (req, res, next) => bannerController.deletar(req, res, next));
 routes.get('/backoffice/servicos', (req, res, next) => servicoController.listar(req, res, next));
 routes.post('/backoffice/servicos', upload.single('imagem'), (req, res, next) => servicoController.criar(req, res, next));
 routes.put('/backoffice/servicos/:id', upload.single('imagem'), (req, res, next) => servicoController.atualizar(req, res, next));
+routes.delete('/backoffice/servicos/:id', (req, res, next) => servicoController.deletar(req, res, next));
 
 routes.get('/backoffice/cursos', (req, res, next) => cursoController.listar(req, res, next));
 routes.post('/backoffice/cursos', upload.single('imagemUrl'), (req, res, next) => cursoController.criar(req, res, next));
 routes.put('/backoffice/cursos/:id', upload.single('imagemUrl'), (req, res, next) => cursoController.atualizar(req, res, next));
+routes.delete('/backoffice/cursos/:id', (req, res, next) => cursoController.deletar(req, res, next));
 
 // Parceiros Institucionais (Universidades & Academia / Indústria)
 routes.get('/backoffice/parceiros-institucionais', (req, res, next) => parceiroInstitucionalController.listar(req, res, next));

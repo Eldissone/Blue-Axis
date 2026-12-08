@@ -123,7 +123,7 @@ document.addEventListener('DOMContentLoaded', () => {
           <td class="px-6 py-4 whitespace-nowrap">${imgTag}</td>
           <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900 max-w-[250px] truncate" title="${item.titulo}">${item.titulo}</td>
           <td class="px-6 py-4 whitespace-nowrap"><span class="px-2 inline-flex text-xs font-semibold rounded-full ${item.ativo ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800'}">${item.ativo ? 'Ativo' : 'Inativo'}</span></td>
-          <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-blue-600 hover:text-blue-900 cursor-pointer" onclick="editarBanner(${item.id})">Editar</td>
+          <td class="px-6 py-4 whitespace-nowrap text-sm font-medium space-x-4"><span class="text-blue-600 hover:text-blue-900 cursor-pointer" onclick="editarBanner(${item.id})">Editar</span><span class="text-red-600 hover:text-red-900 cursor-pointer font-bold" onclick="deletarBanner(${item.id})">Excluir</span></td>
         `;
         tbody.appendChild(tr);
       });
@@ -146,7 +146,7 @@ document.addEventListener('DOMContentLoaded', () => {
             <div class="text-xs text-gray-500">${item.area || 'Outras Áreas'}</div>
           </td>
           <td class="px-6 py-4 whitespace-nowrap"><span class="px-2 inline-flex text-xs font-semibold rounded-full ${item.ativo ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800'}">${item.ativo ? 'Ativo' : 'Inativo'}</span></td>
-          <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-blue-600 hover:text-blue-900 cursor-pointer" onclick="editarServico(${item.id})">Editar</td>
+          <td class="px-6 py-4 whitespace-nowrap text-sm font-medium space-x-4"><span class="text-blue-600 hover:text-blue-900 cursor-pointer" onclick="editarServico(${item.id})">Editar</span><span class="text-red-600 hover:text-red-900 cursor-pointer font-bold" onclick="deletarServico(${item.id})">Excluir</span></td>
         `;
         tbody.appendChild(tr);
       });
@@ -173,7 +173,7 @@ document.addEventListener('DOMContentLoaded', () => {
             <div>${item.modalidade}</div>
           </td>
           <td class="px-6 py-4 whitespace-nowrap"><span class="px-2 inline-flex text-xs font-semibold rounded-full ${item.ativo ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800'}">${item.ativo ? 'Ativo' : 'Inativo'}</span></td>
-          <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-blue-600 hover:text-blue-900 cursor-pointer" onclick="editarCurso(${item.id})">Editar</td>
+          <td class="px-6 py-4 whitespace-nowrap text-sm font-medium space-x-4"><span class="text-blue-600 hover:text-blue-900 cursor-pointer" onclick="editarCurso(${item.id})">Editar</span><span class="text-red-600 hover:text-red-900 cursor-pointer font-bold" onclick="deletarCurso(${item.id})">Excluir</span></td>
         `;
         tbody.appendChild(tr);
       });
@@ -748,6 +748,36 @@ document.addEventListener('DOMContentLoaded', () => {
   window.fecharModalParceiroInstitucional = function() {
     document.getElementById('modalParceiroInstitucional').classList.add('hidden');
     document.getElementById('formParceiroInstitucional').reset();
+  };
+
+  window.deletarBanner = async function(id) {
+    const item = bannersData.find((b) => b.id === id);
+    if (!confirm(`Excluir o banner "${item ? item.titulo : ''}"? Esta ação não pode ser desfeita.`)) return;
+    try {
+      const res = await fetch(`http://localhost:3333/backoffice/banners/${id}`, { method: 'DELETE', headers: { 'Authorization': `Bearer ${token}` } });
+      if (res.ok) { alert('Banner excluído com sucesso!'); carregarBanners(); }
+      else alert('Erro ao excluir o banner.');
+    } catch (e) { alert('Erro: ' + e.message); }
+  };
+
+  window.deletarServico = async function(id) {
+    const item = servicosData.find((s) => s.id === id);
+    if (!confirm(`Excluir "${item ? item.titulo : 'este curso'}" de Carreiras Azuis? Esta ação não pode ser desfeita.`)) return;
+    try {
+      const res = await fetch(`http://localhost:3333/backoffice/servicos/${id}`, { method: 'DELETE', headers: { 'Authorization': `Bearer ${token}` } });
+      if (res.ok) { alert('Curso excluído com sucesso!'); carregarServicos(); }
+      else alert('Erro ao excluir o curso.');
+    } catch (e) { alert('Erro: ' + e.message); }
+  };
+
+  window.deletarCurso = async function(id) {
+    const item = cursosData.find((c) => c.id === id);
+    if (!confirm(`Excluir o curso "${item ? item.titulo : ''}"? Esta ação não pode ser desfeita.`)) return;
+    try {
+      const res = await fetch(`http://localhost:3333/backoffice/cursos/${id}`, { method: 'DELETE', headers: { 'Authorization': `Bearer ${token}` } });
+      if (res.ok) { alert('Curso excluído com sucesso!'); carregarCursos(); }
+      else alert('Erro ao excluir o curso.');
+    } catch (e) { alert('Erro: ' + e.message); }
   };
 
   window.deletarParceiroInstitucional = async function(id) {

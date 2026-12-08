@@ -8,11 +8,12 @@ const aplicarDetalhes = (dados, bruto) => {
 };
 
 export class CursoController {
-  constructor(criarUseCase, listarUseCase, atualizarUseCase, listarAtivosUseCase) {
+  constructor(criarUseCase, listarUseCase, atualizarUseCase, listarAtivosUseCase, deletarUseCase) {
     this.criarUseCase = criarUseCase;
     this.listarUseCase = listarUseCase;
     this.atualizarUseCase = atualizarUseCase;
     this.listarAtivosUseCase = listarAtivosUseCase;
+    this.deletarUseCase = deletarUseCase;
   }
 
   async criar(req, res, next) {
@@ -83,6 +84,18 @@ export class CursoController {
       const resultado = await this.atualizarUseCase.executar(Number(id), dados);
       return res.status(200).json(resultado);
     } catch (erro) {
+      next(erro);
+    }
+  }
+
+  async deletar(req, res, next) {
+    try {
+      const id = parseInt(req.params.id);
+      if (!Number.isInteger(id)) return res.status(400).json({ message: 'ID inválido' });
+      await this.deletarUseCase.executar(id);
+      return res.status(204).send();
+    } catch (erro) {
+      if (erro && erro.code === 'P2025') return res.status(404).json({ message: 'Registo não encontrado' });
       next(erro);
     }
   }
