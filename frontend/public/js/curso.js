@@ -35,7 +35,7 @@
 
     const rel = todos.filter((x) => x.id !== s.id && x.ativo)
       .sort((a, b) => (b.area === s.area) - (a.area === s.area)).slice(0, 3)
-      .map((x) => `<a class="rel-card" href="/curso?id=${x.id}">${img(x) ? `<img loading="lazy" src="${esc(img(x))}" alt="">` : ''}<strong>${esc(x.titulo)}</strong></a>`).join('');
+      .map((x) => `<a class="rel-card" href="${s.facts ? '/curso?c=' : '/curso?id='}${x.id}">${img(x) ? `<img loading="lazy" src="${esc(img(x))}" alt="">` : ''}<strong>${esc(x.titulo)}</strong></a>`).join('');
 
     const cta = `onclick="abrirModalInscricao(${esc(JSON.stringify(s.titulo))})"`;
 
@@ -47,6 +47,11 @@
         <span class="curso-badge"><span class="material-symbols-outlined" style="font-size:1rem">${esc(c.icon || 'school')}</span>${esc(area)}</span>
         <h1>${titulo}</h1>
         <p class="curso-lead">${esc(resumo)}</p>
+        ${s.facts ? `<div class="curso-facts">
+          <div class="curso-fact"><span class="material-symbols-outlined">schedule</span><div><small>Duração</small><strong>${esc(s.facts.carga)}</strong></div></div>
+          <div class="curso-fact"><span class="material-symbols-outlined">devices</span><div><small>Modalidade</small><strong>${esc(s.facts.modalidade)}</strong></div></div>
+          <div class="curso-fact"><span class="material-symbols-outlined">verified</span><div><small>Certificado</small><strong>${esc(s.facts.certificadora)}</strong></div></div>
+        </div>` : ''}
         <div class="curso-cta-row">
           <button class="btn-c btn-c-primary" type="button" ${cta}>Inscrever-me <span class="material-symbols-outlined">arrow_forward</span></button>
           <a class="btn-c btn-c-ghost" href="#programa">Ver programa</a>
@@ -130,9 +135,23 @@
     root.querySelectorAll('.curso-section[id]').forEach((el) => io.observe(el));
   }
 
-  const id = Number(new URLSearchParams(location.search).get('id'));
-  fetch(API + '/servicos').then((r) => r.json()).then((todos) => {
-    const s = todos.find((x) => x.id === id && x.ativo);
-    s ? render(s, todos) : notFound();
-  }).catch(notFound);
+  const q = new URLSearchParams(location.search);
+  const cursoId = Number(q.get('c'));
+  if (cursoId) {
+    // Curso do catálogo (/cursos): tem carga horária, modalidade e certificadora reais.
+    fetch(API + '/cursos').then((r) => r.json()).then((lista) => {
+      const todos = lista.map((c) => ({
+        id: c.id, titulo: c.titulo, area: c.categoria, descricao: c.descricao, iconeUrl: c.imagemUrl, ativo: c.ativo, detalhes: c.detalhes || null,
+        facts: { carga: /^\d+$/.test(String(c.cargaHoraria).trim()) ? `${String(c.cargaHoraria).trim()} horas` : c.cargaHoraria, modalidade: c.modalidade, certificadora: c.certificadora }
+      }));
+      const s = todos.find((x) => x.id === cursoId && x.ativo);
+      s ? render(s, todos) : notFound();
+    }).catch(notFound);
+  } else {
+    const id = Number(q.get('id'));
+    fetch(API + '/servicos').then((r) => r.json()).then((todos) => {
+      const s = todos.find((x) => x.id === id && x.ativo);
+      s ? render(s, todos) : notFound();
+    }).catch(notFound);
+  }
 })();

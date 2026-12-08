@@ -142,6 +142,7 @@ model Curso {
   modalidade      String
   certificadora   String
   imagemUrl       String
+  detalhes        Json?
   ativo           Boolean  @default(true)
   criadoEm        DateTime @default(now())
   atualizadoEm    DateTime @updatedAt

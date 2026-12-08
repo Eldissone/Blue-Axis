@@ -111,7 +111,7 @@
         </a>
         <a href="#" onclick="showPanel('servicos')"
           class="nav-link flex items-center gap-3 px-3 py-2.5 text-gray-600 hover:bg-gray-50 hover:text-primary font-medium rounded-xl transition-colors">
-          <span class="material-symbols-outlined">design_services</span> Serviços
+          <span class="material-symbols-outlined">design_services</span> Carreiras Azuis
         </a>
         <a href="#" onclick="showPanel('parceiros-institucionais')"
           class="nav-link flex items-center gap-3 px-3 py-2.5 text-gray-600 hover:bg-gray-50 hover:text-primary font-medium rounded-xl transition-colors">
@@ -189,9 +189,9 @@
         <div id="panel-servicos" class="panel hidden bg-white shadow-sm border border-gray-200 rounded-2xl overflow-hidden">
           <div class="px-6 py-5 border-b border-gray-200 bg-gray-50 flex items-center justify-between">
             <h1 class="text-xl font-bold text-primary flex items-center gap-2">
-              <span class="material-symbols-outlined">design_services</span> Serviços
+              <span class="material-symbols-outlined">design_services</span> Carreiras Azuis
             </h1>
-            <button onclick="criarServico()" class="bg-primary text-white px-4 py-2 rounded-[25px] font-bold text-sm hover:bg-blue-800">Novo Serviço</button>
+            <button onclick="criarServico()" class="bg-primary text-white px-4 py-2 rounded-[25px] font-bold text-sm hover:bg-blue-800">Nova Carreira Azul</button>
           </div>
           <div class="overflow-x-auto">
             <table class="min-w-full divide-y divide-gray-200">
@@ -523,6 +523,34 @@
             <img id="cursoPreview" class="w-full h-32 object-cover rounded-xl border border-gray-200" src="" alt="Preview">
           </div>
         </div>
+        <fieldset class="border border-gray-200 rounded-xl p-4 space-y-4">
+          <legend class="px-2 text-sm font-bold text-primary">Página de detalhes do curso (opcional)</legend>
+          <p class="text-xs text-gray-500">Campos vazios usam o conteúdo padrão do site.</p>
+        <div>
+          <label class="block text-sm font-semibold text-gray-700 mb-1">Resumo (texto de apresentação)</label>
+          <textarea id="cursoResumo" rows="3" placeholder="Parágrafo curto que aparece no topo da página do curso" class="w-full px-4 py-2 bg-gray-50 border border-gray-200 rounded-xl focus:ring-2 focus:ring-primary outline-none text-sm"></textarea>
+        </div>
+        <div>
+          <label class="block text-sm font-semibold text-gray-700 mb-1">Para quem é (um por linha)</label>
+          <textarea id="cursoPublico" rows="3" placeholder="Profissionais do sector portuário" class="w-full px-4 py-2 bg-gray-50 border border-gray-200 rounded-xl focus:ring-2 focus:ring-primary outline-none text-sm"></textarea>
+        </div>
+        <div>
+          <label class="block text-sm font-semibold text-gray-700 mb-1">O que vai aprender (um por linha)</label>
+          <textarea id="cursoResultados" rows="4" placeholder="Planear operações de cais" class="w-full px-4 py-2 bg-gray-50 border border-gray-200 rounded-xl focus:ring-2 focus:ring-primary outline-none text-sm"></textarea>
+        </div>
+        <div>
+          <label class="block text-sm font-semibold text-gray-700 mb-1">Módulos</label>
+          <textarea id="cursoModulos" rows="9" placeholder="# Título do módulo | descrição curta&#10;- tópico 1&#10;- tópico 2&#10;&#10;# Outro módulo | descrição&#10;- tópico" class="w-full px-4 py-2 bg-gray-50 border border-gray-200 rounded-xl focus:ring-2 focus:ring-primary outline-none text-sm"></textarea>
+        </div>
+        <div>
+          <label class="block text-sm font-semibold text-gray-700 mb-1">Saídas profissionais (uma por linha)</label>
+          <textarea id="cursoSaidas" rows="3" placeholder="Gestor de terminal" class="w-full px-4 py-2 bg-gray-50 border border-gray-200 rounded-xl focus:ring-2 focus:ring-primary outline-none text-sm"></textarea>
+        </div>
+        <div>
+          <label class="block text-sm font-semibold text-gray-700 mb-1">Perguntas frequentes (Pergunta | Resposta, uma por linha)</label>
+          <textarea id="cursoFaq" rows="3" placeholder="Recebo certificado? | Sim, ao concluir a avaliação." class="w-full px-4 py-2 bg-gray-50 border border-gray-200 rounded-xl focus:ring-2 focus:ring-primary outline-none text-sm"></textarea>
+        </div>
+        </fieldset>
         <div>
            <label class="inline-flex items-center gap-2">
               <input type="checkbox" id="cursoAtivo" checked class="form-checkbox h-5 w-5 text-primary rounded border-gray-300">

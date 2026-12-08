@@ -230,14 +230,14 @@ document.addEventListener('DOMContentLoaded', async () => {
               const titulo = esc(curso.titulo);
               const img = curso.imagemUrl ? `<img src="http://localhost:3333${esc(curso.imagemUrl)}" alt="" loading="lazy" />` : '';
               return `
-                <article class="course-card" data-categoria="${esc(curso.categoria)}">
+                <article class="course-card" data-categoria="${esc(curso.categoria)}" data-href="/curso?c=${curso.id}">
                   <div class="course-card__media">
                     ${img}
                     <span class="course-chip course-chip--category">${esc(curso.categoria)}</span>
                     <span class="course-chip course-chip--mode"><span class="material-symbols-outlined" aria-hidden="true">${modalidadeIcon(curso.modalidade)}</span>${esc(curso.modalidade)}</span>
                   </div>
                   <div class="course-card__body">
-                    <h3 class="course-card__title">${titulo}</h3>
+                    <h3 class="course-card__title"><a href="/curso?c=${curso.id}" class="course-card__link">${titulo}</a></h3>
                     <p class="course-card__desc">${esc(curso.descricao)}</p>
                     <ul class="course-card__facts">
                       <li class="course-fact"><span class="material-symbols-outlined" aria-hidden="true">schedule</span><span><small>Duração</small><strong>${horas(curso.cargaHoraria)}</strong></span></li>
@@ -248,7 +248,10 @@ document.addEventListener('DOMContentLoaded', async () => {
                 </article>`;
             }).join('');
             container.querySelectorAll('.course-card__cta').forEach((btn) => {
-              btn.addEventListener('click', () => abrirModalInscricao(btn.dataset.curso));
+              btn.addEventListener('click', (ev) => { ev.stopPropagation(); abrirModalInscricao(btn.dataset.curso); });
+            });
+            container.querySelectorAll('.course-card[data-href]').forEach((card) => {
+              card.addEventListener('click', (ev) => { if (!ev.target.closest('a,button')) location.href = card.dataset.href; });
             });
           };
 

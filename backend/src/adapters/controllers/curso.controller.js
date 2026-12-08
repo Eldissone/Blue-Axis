@@ -1,3 +1,12 @@
+import { Prisma } from '@prisma/client';
+import { normalizarDetalhes } from './detalhes.util.js';
+
+const aplicarDetalhes = (dados, bruto) => {
+  const det = normalizarDetalhes(bruto);
+  if (det === undefined) return;
+  dados.detalhes = det === null ? Prisma.DbNull : det;
+};
+
 export class CursoController {
   constructor(criarUseCase, listarUseCase, atualizarUseCase, listarAtivosUseCase) {
     this.criarUseCase = criarUseCase;
@@ -8,7 +17,7 @@ export class CursoController {
 
   async criar(req, res, next) {
     try {
-      const { titulo, categoria, descricao, cargaHoraria, modalidade, certificadora, ativo } = req.body;
+      const { titulo, categoria, descricao, cargaHoraria, modalidade, certificadora, ativo, detalhes } = req.body;
       let imagemUrl = '';
       if (req.file) {
         imagemUrl = '/uploads/' + req.file.filename;
@@ -25,6 +34,7 @@ export class CursoController {
         ativo: ativo === 'true' || ativo === true
       };
 
+      aplicarDetalhes(dados, detalhes);
       const resultado = await this.criarUseCase.executar(dados);
       return res.status(201).json(resultado);
     } catch (erro) {
@@ -53,7 +63,7 @@ export class CursoController {
   async atualizar(req, res, next) {
     try {
       const { id } = req.params;
-      const { titulo, categoria, descricao, cargaHoraria, modalidade, certificadora, ativo } = req.body;
+      const { titulo, categoria, descricao, cargaHoraria, modalidade, certificadora, ativo, detalhes } = req.body;
       
       const dados = {
         titulo,
@@ -69,6 +79,7 @@ export class CursoController {
         dados.imagemUrl = '/uploads/' + req.file.filename;
       }
 
+      aplicarDetalhes(dados, detalhes);
       const resultado = await this.atualizarUseCase.executar(Number(id), dados);
       return res.status(200).json(resultado);
     } catch (erro) {

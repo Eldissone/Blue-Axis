@@ -341,8 +341,8 @@ document.addEventListener('DOMContentLoaded', () => {
             <span class="px-2.5 py-1 inline-flex text-xs font-semibold rounded-full ${statusClass}">${item.status}</span>
           </td>
           <td class="px-6 py-4 whitespace-nowrap text-xs text-gray-600">
-            <div>👁️ ${vistas} views</div>
-            <div>📥 ${downloads} downloads (${docsCount} pdf)</div>
+            <div class="flex items-center gap-1"><span class="material-symbols-outlined align-middle" style="font-size:16px">visibility</span> ${vistas} views</div>
+            <div class="flex items-center gap-1"><span class="material-symbols-outlined align-middle" style="font-size:16px">download</span> ${downloads} downloads (${docsCount} pdf)</div>
           </td>
           <td class="px-6 py-4 whitespace-nowrap text-sm font-medium space-x-3">
             <span class="text-blue-600 hover:text-blue-900 cursor-pointer font-bold" onclick="editarPublicacao(${item.id})">Editar</span>
@@ -510,26 +510,26 @@ document.addEventListener('DOMContentLoaded', () => {
     });
     return mods.filter(m => m.t);
   }
-  function lerDetalhes() {
+  function lerDetalhes(p = 'servico') {
     const d = {};
-    const resumo = document.getElementById('servicoResumo').value.trim();
+    const resumo = document.getElementById(p + 'Resumo').value.trim();
     if (resumo) d.resumo = resumo;
-    const publico = linhas('servicoPublico'); if (publico.length) d.publico = publico;
-    const resultados = linhas('servicoResultados'); if (resultados.length) d.resultados = resultados;
-    const modulos = textoParaModulos(document.getElementById('servicoModulos').value); if (modulos.length) d.modulos = modulos;
-    const saidas = linhas('servicoSaidas'); if (saidas.length) d.saidas = saidas;
-    const faq = linhas('servicoFaq').map(l => l.split('|')).filter(p => p.length >= 2).map(p => [p[0].trim(), p.slice(1).join('|').trim()]);
+    const publico = linhas(p + 'Publico'); if (publico.length) d.publico = publico;
+    const resultados = linhas(p + 'Resultados'); if (resultados.length) d.resultados = resultados;
+    const modulos = textoParaModulos(document.getElementById(p + 'Modulos').value); if (modulos.length) d.modulos = modulos;
+    const saidas = linhas(p + 'Saidas'); if (saidas.length) d.saidas = saidas;
+    const faq = linhas(p + 'Faq').map(l => l.split('|')).filter(p => p.length >= 2).map(p => [p[0].trim(), p.slice(1).join('|').trim()]);
     if (faq.length) d.faq = faq;
     return Object.keys(d).length ? d : null;
   }
-  function preencherDetalhes(d) {
+  function preencherDetalhes(d, p = 'servico') {
     d = d || {};
-    document.getElementById('servicoResumo').value = d.resumo || '';
-    document.getElementById('servicoPublico').value = (d.publico || []).join('\n');
-    document.getElementById('servicoResultados').value = (d.resultados || []).join('\n');
-    document.getElementById('servicoModulos').value = modulosParaTexto(d.modulos);
-    document.getElementById('servicoSaidas').value = (d.saidas || []).join('\n');
-    document.getElementById('servicoFaq').value = (d.faq || []).map(p => p.join(' | ')).join('\n');
+    document.getElementById(p + 'Resumo').value = d.resumo || '';
+    document.getElementById(p + 'Publico').value = (d.publico || []).join('\n');
+    document.getElementById(p + 'Resultados').value = (d.resultados || []).join('\n');
+    document.getElementById(p + 'Modulos').value = modulosParaTexto(d.modulos);
+    document.getElementById(p + 'Saidas').value = (d.saidas || []).join('\n');
+    document.getElementById(p + 'Faq').value = (d.faq || []).map(p => p.join(' | ')).join('\n');
   }
 
   // --- MODAL SERVIÇO ---
@@ -615,6 +615,7 @@ document.addEventListener('DOMContentLoaded', () => {
     document.getElementById('modalCurso').classList.remove('hidden');
     document.getElementById('cursoPreviewContainer').classList.add('hidden');
     document.getElementById('formCurso').reset();
+    preencherDetalhes(null, 'curso');
   }
   
   window.editarCurso = function(id) {
@@ -629,6 +630,7 @@ document.addEventListener('DOMContentLoaded', () => {
     document.getElementById('cursoCertificadora').value = curso.certificadora;
     document.getElementById('cursoAtivo').checked = curso.ativo;
     document.getElementById('cursoImagem').required = false;
+    preencherDetalhes(curso.detalhes, 'curso');
 
     if (curso.imagemUrl) {
       document.getElementById('cursoPreview').src = `http://localhost:3333${curso.imagemUrl}`;
@@ -653,6 +655,7 @@ document.addEventListener('DOMContentLoaded', () => {
     formData.append('modalidade', document.getElementById('cursoModalidade').value);
     formData.append('certificadora', document.getElementById('cursoCertificadora').value);
     formData.append('ativo', document.getElementById('cursoAtivo').checked);
+    formData.append('detalhes', JSON.stringify(lerDetalhes('curso')));
 
     const fileInput = document.getElementById('cursoImagem');
     if (fileInput.files[0]) formData.append('imagemUrl', fileInput.files[0]);
