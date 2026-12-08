@@ -196,7 +196,7 @@ document.addEventListener('DOMContentLoaded', () => {
           const src = item.imagemUrl.startsWith('http') ? item.imagemUrl : `http://localhost:3333${item.imagemUrl}`;
           imgTag = `<img src="${src}" class="h-12 w-12 object-cover rounded-[12px] shadow-sm border border-gray-200">`;
         }
-        
+
         const tagsHtml = (item.tags || '')
           .split(',')
           .map(t => t.trim())
@@ -234,6 +234,13 @@ document.addEventListener('DOMContentLoaded', () => {
     tbody.innerHTML = lista.length ? '' : '<tr><td colspan="5" class="px-6 py-8 text-center text-sm text-gray-500">Nenhuma inscrição encontrada.</td></tr>';
     lista.forEach((item) => {
       const tr = document.createElement('tr');
+      tr.className = 'insc-row-click';
+      tr.tabIndex = 0;
+      tr.setAttribute('role', 'button');
+      tr.setAttribute('aria-label', `Ver detalhes da inscrição de ${item.nome}`);
+      // Clicar no seletor de estado não deve abrir o painel.
+      tr.addEventListener('click', (e) => { if (!e.target.closest('select, a, button')) abrirInscricao(item.id); });
+      tr.addEventListener('keydown', (e) => { if ((e.key === 'Enter' || e.key === ' ') && e.target === tr) { e.preventDefault(); abrirInscricao(item.id); } });
       let statusColor = 'bg-yellow-100 text-yellow-800';
       if (item.status === 'APROVADO') statusColor = 'bg-green-100 text-green-800';
       if (item.status === 'REJEITADO') statusColor = 'bg-red-100 text-red-800';
@@ -259,8 +266,109 @@ document.addEventListener('DOMContentLoaded', () => {
     fetchData('/backoffice/inscricoes', 'tabelaInscricoes', (dados) => {
       inscricoesData = dados;
       renderInscricoes();
+      if (inscricaoAbertaId != null) abrirInscricao(inscricaoAbertaId); // atualiza o painel após mudar o estado
     });
   }
+
+  // --- Painel lateral com os detalhes da inscrição ---
+  let inscricaoAbertaId = null;
+  let inscPainel = null;
+  const inscCSS = `
+    .insc-row-click { cursor: pointer; transition: background-color .15s; }
+    .insc-row-click:hover, .insc-row-click:focus-visible { background: #f1f7fd; outline: none; }
+    .insd-overlay { position: fixed; inset: 0; z-index: 9998; background: rgba(7,21,38,.45); opacity: 0; pointer-events: none; transition: opacity .2s; }
+    .insd-overlay.is-open { opacity: 1; pointer-events: auto; }
+    .insd-panel { position: fixed; top: 0; right: 0; bottom: 0; z-index: 9999; width: min(560px, 100%); display: flex; flex-direction: column; background: #fff; box-shadow: -20px 0 50px rgba(0,0,0,.2); transform: translateX(100%); transition: transform .28s cubic-bezier(.22,1,.36,1); }
+    .insd-overlay.is-open .insd-panel { transform: none; }
+    .insd-head { display: flex; gap: .9rem; align-items: center; padding: 1.25rem 1.5rem; color: #fff; background: linear-gradient(135deg,#0b1f3a,#024792); }
+    .insd-avatar { display: grid; place-items: center; flex: none; width: 3rem; height: 3rem; border-radius: 50%; background: rgba(255,255,255,.18); font-weight: 800; }
+    .insd-head h2 { margin: 0; font-size: 1.1rem; font-weight: 800; line-height: 1.2; }
+    .insd-head small { opacity: .8; }
+    .insd-close { margin-left: auto; display: grid; place-items: center; width: 2.2rem; height: 2.2rem; border: 0; border-radius: 50%; color: #fff; background: rgba(255,255,255,.15); cursor: pointer; }
+    .insd-body { flex: 1; overflow-y: auto; padding: 1.25rem 1.5rem; display: grid; gap: 1.25rem; align-content: start; }
+    .insd-sec h3 { margin: 0 0 .6rem; font-size: .72rem; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: #6b7a8c; }
+    .insd-card { display: grid; gap: .1rem; padding: .25rem 1rem; border: 1px solid #e3e9f0; border-radius: .9rem; }
+    .insd-row { display: flex; justify-content: space-between; gap: 1rem; padding: .65rem 0; border-bottom: 1px solid #eef2f6; font-size: .9rem; }
+    .insd-row:last-child { border-bottom: 0; }
+    .insd-row span:first-child { color: #6b7a8c; flex: none; }
+    .insd-row strong { text-align: right; color: #0b1f3a; font-weight: 600; word-break: break-word; }
+    .insd-row a { color: #024792; text-decoration: underline; }
+    .insd-msg { padding: .9rem 1rem; border-radius: .9rem; background: #f3f7fb; font-size: .92rem; line-height: 1.55; color: #3d5166; white-space: pre-wrap; }
+    .insd-actions { display: flex; flex-wrap: wrap; gap: .6rem; }
+    .insd-btn { display: inline-flex; align-items: center; gap: .4rem; padding: .6rem 1rem; border-radius: 999px; border: 1.5px solid #d3dce6; font-weight: 700; font-size: .88rem; color: #0b1f3a; text-decoration: none; background: #fff; }
+    .insd-btn:hover { background: #eef3f8; }
+    .insd-btn.wa { background: #25d366; border-color: #25d366; color: #fff; }
+    .insd-btn.wa:hover { background: #1ebd5a; }
+    .insd-btn .material-symbols-outlined { font-size: 1.15rem; }
+    .insd-foot { padding: 1rem 1.5rem 1.25rem; border-top: 1px solid #e3e9f0; display: grid; gap: .4rem; }
+    .insd-foot label { font-size: .8rem; font-weight: 700; color: #3d5166; }
+    .insd-foot select { padding: .6rem .8rem; border: 1px solid #cbd5e1; border-radius: .6rem; background: #fff; }
+    .insd-badge { display: inline-block; padding: .15rem .6rem; border-radius: 999px; font-size: .72rem; font-weight: 800; background: rgba(255,255,255,.2); }
+  `;
+  function garantirPainelInscricao() {
+    if (inscPainel) return;
+    const st = document.createElement('style'); st.textContent = inscCSS; document.head.appendChild(st);
+    inscPainel = document.createElement('div');
+    inscPainel.className = 'insd-overlay';
+    inscPainel.setAttribute('aria-hidden', 'true');
+    inscPainel.innerHTML = '<aside class="insd-panel" role="dialog" aria-modal="true" aria-labelledby="insdNome"></aside>';
+    document.body.appendChild(inscPainel);
+    inscPainel.addEventListener('click', (e) => { if (e.target === inscPainel || e.target.closest('[data-insd-close]')) fecharInscricao(); });
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && inscPainel.classList.contains('is-open')) fecharInscricao(); });
+  }
+  window.fecharInscricao = function () {
+    if (!inscPainel) return;
+    inscPainel.classList.remove('is-open');
+    inscPainel.setAttribute('aria-hidden', 'true');
+    inscricaoAbertaId = null;
+  };
+  window.abrirInscricao = function (id) {
+    const i = inscricoesData.find((x) => String(x.id) === String(id));
+    if (!i) return;
+    garantirPainelInscricao();
+    inscricaoAbertaId = i.id;
+    const row = (k, v) => (v ? `<div class="insd-row"><span>${k}</span><strong>${v}</strong></div>` : '');
+    const dt = i.criadoEm ? new Date(i.criadoEm) : null;
+    const dataTxt = dt ? dt.toLocaleDateString('pt-PT') + ' às ' + dt.toLocaleTimeString('pt-PT', { hour: '2-digit', minute: '2-digit' }) : '';
+    const iniciais = String(i.nome || '?').trim().split(/\s+/).slice(0, 2).map((p) => p[0]).join('').toUpperCase();
+    let digitos = String(i.telefone || '').replace(/\D/g, '');
+    if (digitos.length === 9) digitos = '244' + digitos;
+    const estados = { PENDENTE: 'Pendente', APROVADO: 'Aprovado', REJEITADO: 'Rejeitado' };
+    const assunto = encodeURIComponent('Inscrição - ' + (i.curso || ''));
+    const msgWa = encodeURIComponent(`Olá ${String(i.nome || '').split(' ')[0]}, recebemos a sua inscrição em "${i.curso}". `);
+    inscPainel.querySelector('.insd-panel').innerHTML = `
+      <header class="insd-head">
+        <div class="insd-avatar" aria-hidden="true">${escHtml(iniciais)}</div>
+        <div><h2 id="insdNome">${escHtml(i.nome)}</h2><small>Inscrição #${i.id}${dataTxt ? ' · ' + dataTxt : ''}</small></div>
+        <button type="button" class="insd-close" data-insd-close aria-label="Fechar"><span class="material-symbols-outlined">close</span></button>
+      </header>
+      <div class="insd-body">
+        <div class="insd-sec"><h3>Curso</h3><div class="insd-card">${row('Curso', escHtml(i.curso))}${row('Estado', `<span>${escHtml(estados[i.status] || i.status)}</span>`)}</div></div>
+        <div class="insd-sec"><h3>Contacto</h3><div class="insd-card">
+          ${row('E-mail', `<a href="mailto:${escHtml(i.email)}">${escHtml(i.email)}</a>`)}
+          ${row('Telefone', i.telefone ? `<a href="tel:+${digitos}">${escHtml(i.telefone)}</a>` : '')}
+        </div>
+        <div class="insd-actions" style="margin-top:.7rem">
+          ${digitos ? `<a class="insd-btn wa" target="_blank" rel="noopener noreferrer" href="https://wa.me/${digitos}?text=${msgWa}"><span class="material-symbols-outlined">chat</span>WhatsApp</a>` : ''}
+          <a class="insd-btn" href="mailto:${escHtml(i.email)}?subject=${assunto}"><span class="material-symbols-outlined">mail</span>Enviar e-mail</a>
+        </div></div>
+        <div class="insd-sec"><h3>Perfil</h3><div class="insd-card">
+          ${row('Província', escHtml(i.provincia))}${row('Habilitações', escHtml(i.habilitacoes))}${row('Situação', escHtml(i.situacao))}${row('Empresa / instituição', escHtml(i.empresa))}${row('Como soube', escHtml(i.origem))}
+          ${(i.provincia || i.habilitacoes || i.situacao || i.empresa || i.origem) ? '' : '<div class="insd-row"><span>Sem dados de perfil (inscrição anterior ao novo formulário).</span></div>'}
+        </div></div>
+        ${i.mensagem ? `<div class="insd-sec"><h3>Observações do candidato</h3><div class="insd-msg">${escHtml(i.mensagem)}</div></div>` : ''}
+        <div class="insd-sec"><h3>Privacidade</h3><div class="insd-card">${row('Consentimento', i.consentimento ? 'Aceitou o uso dos dados para contacto' : 'Não registado')}</div></div>
+      </div>
+      <footer class="insd-foot">
+        <label for="insdStatus">Alterar estado da inscrição</label>
+        <select id="insdStatus" onchange="alterarStatusInscricao('${i.id}', this.value)">
+          ${Object.entries(estados).map(([v, t]) => `<option value="${v}" ${i.status === v ? 'selected' : ''}>${t}</option>`).join('')}
+        </select>
+      </footer>`;
+    inscPainel.classList.add('is-open');
+    inscPainel.setAttribute('aria-hidden', 'false');
+    const fechar = inscPainel.querySelector('[data-insd-close]'); if (fechar) fechar.focus();
+  };
   document.getElementById('filtroInscStatus').addEventListener('change', renderInscricoes);
   document.getElementById('filtroInscBusca').addEventListener('input', renderInscricoes);
 
@@ -391,7 +499,7 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   // --- ACTIONS ---
-  window.alterarPerfil = async function(idUsuario, novoPerfil) {
+  window.alterarPerfil = async function (idUsuario, novoPerfil) {
     if (!confirm(`Tem certeza que deseja mudar este usuário para ${novoPerfil}?`)) {
       carregarUsuarios(); // Reverte
       return;
@@ -413,7 +521,7 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   }
 
-  window.alterarStatusInscricao = async function(idInscricao, novoStatus) {
+  window.alterarStatusInscricao = async function (idInscricao, novoStatus) {
     if (!confirm(`Tem certeza que deseja marcar esta inscrição como ${novoStatus}?`)) {
       carregarInscricoes(); // Reverte
       return;
@@ -436,13 +544,13 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   // --- MODAL BANNER ---
-  window.criarBanner = function() {
+  window.criarBanner = function () {
     document.getElementById('bannerId').value = '';
     document.getElementById('bannerImagem').required = true;
     document.getElementById('modalBanner').classList.remove('hidden');
   }
 
-  window.editarBanner = function(id) {
+  window.editarBanner = function (id) {
     const banner = bannersData.find(b => b.id === id);
     if (!banner) return;
     document.getElementById('bannerId').value = banner.id;
@@ -454,7 +562,7 @@ document.addEventListener('DOMContentLoaded', () => {
     document.getElementById('modalBanner').classList.remove('hidden');
   }
 
-  window.fecharModalBanner = function() {
+  window.fecharModalBanner = function () {
     document.getElementById('modalBanner').classList.add('hidden');
     document.getElementById('formBanner').reset();
     const previewContainer = document.getElementById('bannerPreviewContainer');
@@ -469,7 +577,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const ordem = document.getElementById('bannerOrdem').value;
     const fileInput = document.getElementById('bannerImagem');
     const formData = new FormData();
-    
+
     formData.append('titulo', titulo);
     if (tituloDestaque) formData.append('tituloDestaque', tituloDestaque);
     if (descricao) formData.append('descricao', descricao);
@@ -480,7 +588,7 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     const bannerId = document.getElementById('bannerId').value;
-    
+
     setButtonLoading(document.getElementById('formBanner'), true);
     try {
       let url = 'http://localhost:3333/backoffice/banners';
@@ -503,7 +611,7 @@ document.addEventListener('DOMContentLoaded', () => {
       } else {
         alert('Erro ao salvar banner');
       }
-    } catch(e) { alert('Erro ao salvar: ' + e.message); }
+    } catch (e) { alert('Erro ao salvar: ' + e.message); }
     finally { setButtonLoading(document.getElementById('formBanner'), false); }
   });
 
@@ -564,7 +672,7 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   // --- MODAL SERVIÇO ---
-  window.criarServico = function() {
+  window.criarServico = function () {
     document.getElementById('servicoId').value = '';
     document.getElementById('servicoImagem').required = true;
     document.getElementById('modalServico').classList.remove('hidden');
@@ -572,8 +680,8 @@ document.addEventListener('DOMContentLoaded', () => {
     document.getElementById('formServico').reset();
     preencherDetalhes(null);
   }
-  
-  window.editarServico = function(id) {
+
+  window.editarServico = function (id) {
     const servico = servicosData.find(s => s.id === id);
     if (!servico) return;
     document.getElementById('servicoId').value = servico.id;
@@ -590,7 +698,7 @@ document.addEventListener('DOMContentLoaded', () => {
     }
     document.getElementById('modalServico').classList.remove('hidden');
   }
-  window.fecharModalServico = function() {
+  window.fecharModalServico = function () {
     document.getElementById('modalServico').classList.add('hidden');
     document.getElementById('formServico').reset();
   }
@@ -603,7 +711,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const descricao = document.getElementById('servicoDescricao').value;
     const ativo = document.getElementById('servicoAtivo').checked;
     const fileInput = document.getElementById('servicoImagem');
-    
+
     const formData = new FormData();
     formData.append('titulo', titulo);
     formData.append('area', area);
@@ -635,12 +743,12 @@ document.addEventListener('DOMContentLoaded', () => {
       } else {
         alert('Erro ao salvar serviço');
       }
-    } catch(e) { alert('Erro ao salvar: ' + e.message); }
+    } catch (e) { alert('Erro ao salvar: ' + e.message); }
     finally { setButtonLoading(document.getElementById('formServico'), false); }
   });
 
   // --- MODAL CURSO ---
-  window.criarCurso = function() {
+  window.criarCurso = function () {
     document.getElementById('cursoId').value = '';
     document.getElementById('cursoImagem').required = true;
     document.getElementById('modalCurso').classList.remove('hidden');
@@ -648,8 +756,8 @@ document.addEventListener('DOMContentLoaded', () => {
     document.getElementById('formCurso').reset();
     preencherDetalhes(null, 'curso');
   }
-  
-  window.editarCurso = function(id) {
+
+  window.editarCurso = function (id) {
     const curso = cursosData.find(c => c.id === id);
     if (!curso) return;
     document.getElementById('cursoId').value = curso.id;
@@ -670,7 +778,7 @@ document.addEventListener('DOMContentLoaded', () => {
     document.getElementById('modalCurso').classList.remove('hidden');
   }
 
-  window.fecharModalCurso = function() {
+  window.fecharModalCurso = function () {
     document.getElementById('modalCurso').classList.add('hidden');
     document.getElementById('formCurso').reset();
   }
@@ -706,12 +814,12 @@ document.addEventListener('DOMContentLoaded', () => {
         fecharModalCurso();
         carregarCursos();
       } else alert('Erro ao salvar curso');
-    } catch(e) { alert('Erro: ' + e.message); }
+    } catch (e) { alert('Erro: ' + e.message); }
     finally { setButtonLoading(document.getElementById('formCurso'), false); }
   });
 
   // --- PARCEIROS INSTITUCIONAIS MODAL HANDLERS ---
-  window.criarParceiroInstitucional = function() {
+  window.criarParceiroInstitucional = function () {
     document.getElementById('modalParceiroInstitucionalTitulo').textContent = 'Novo Parceiro Institucional';
     document.getElementById('parceiroInstitucionalId').value = '';
     document.getElementById('formParceiroInstitucional').reset();
@@ -722,7 +830,7 @@ document.addEventListener('DOMContentLoaded', () => {
     document.getElementById('modalParceiroInstitucional').classList.remove('hidden');
   };
 
-  window.editarParceiroInstitucional = function(id) {
+  window.editarParceiroInstitucional = function (id) {
     const parceiro = parceirosInstitucionaisData.find(p => p.id === id);
     if (!parceiro) return;
     document.getElementById('modalParceiroInstitucionalTitulo').textContent = 'Editar Parceiro Institucional';
@@ -745,12 +853,12 @@ document.addEventListener('DOMContentLoaded', () => {
     document.getElementById('modalParceiroInstitucional').classList.remove('hidden');
   };
 
-  window.fecharModalParceiroInstitucional = function() {
+  window.fecharModalParceiroInstitucional = function () {
     document.getElementById('modalParceiroInstitucional').classList.add('hidden');
     document.getElementById('formParceiroInstitucional').reset();
   };
 
-  window.deletarBanner = async function(id) {
+  window.deletarBanner = async function (id) {
     const item = bannersData.find((b) => b.id === id);
     if (!confirm(`Excluir o banner "${item ? item.titulo : ''}"? Esta ação não pode ser desfeita.`)) return;
     try {
@@ -760,7 +868,7 @@ document.addEventListener('DOMContentLoaded', () => {
     } catch (e) { alert('Erro: ' + e.message); }
   };
 
-  window.deletarServico = async function(id) {
+  window.deletarServico = async function (id) {
     const item = servicosData.find((s) => s.id === id);
     if (!confirm(`Excluir "${item ? item.titulo : 'este curso'}" de Carreiras Azuis? Esta ação não pode ser desfeita.`)) return;
     try {
@@ -770,7 +878,7 @@ document.addEventListener('DOMContentLoaded', () => {
     } catch (e) { alert('Erro: ' + e.message); }
   };
 
-  window.deletarCurso = async function(id) {
+  window.deletarCurso = async function (id) {
     const item = cursosData.find((c) => c.id === id);
     if (!confirm(`Excluir o curso "${item ? item.titulo : ''}"? Esta ação não pode ser desfeita.`)) return;
     try {
@@ -780,7 +888,7 @@ document.addEventListener('DOMContentLoaded', () => {
     } catch (e) { alert('Erro: ' + e.message); }
   };
 
-  window.deletarParceiroInstitucional = async function(id) {
+  window.deletarParceiroInstitucional = async function (id) {
     if (!confirm('Tem a certeza que deseja excluir este parceiro institucional?')) return;
     try {
       const res = await fetch(`http://localhost:3333/backoffice/parceiros-institucionais/${id}`, {
@@ -793,7 +901,7 @@ document.addEventListener('DOMContentLoaded', () => {
       } else {
         alert('Erro ao excluir parceiro.');
       }
-    } catch(e) {
+    } catch (e) {
       alert('Erro: ' + e.message);
     }
   };
@@ -841,7 +949,7 @@ document.addEventListener('DOMContentLoaded', () => {
   });
 
   // --- PUBLICAÇÕES MODAL HANDLERS ---
-  window.criarPublicacao = function() {
+  window.criarPublicacao = function () {
     document.getElementById('modalPublicacaoTitulo').textContent = 'Nova Publicação';
     document.getElementById('publicacaoId').value = '';
     document.getElementById('formPublicacao').reset();
@@ -855,7 +963,7 @@ document.addEventListener('DOMContentLoaded', () => {
     document.getElementById('modalPublicacao').classList.remove('hidden');
   };
 
-  window.editarPublicacao = function(id) {
+  window.editarPublicacao = function (id) {
     const pub = publicacoesData.find(p => p.id === id);
     if (!pub) return;
     document.getElementById('modalPublicacaoTitulo').textContent = 'Editar Publicação';
@@ -890,7 +998,7 @@ document.addEventListener('DOMContentLoaded', () => {
     document.getElementById('modalPublicacao').classList.remove('hidden');
   };
 
-  window.fecharModalPublicacao = function() {
+  window.fecharModalPublicacao = function () {
     document.getElementById('modalPublicacao').classList.add('hidden');
     document.getElementById('formPublicacao').reset();
     const previewContainer = document.getElementById('publicacaoPreviewContainer');
@@ -901,7 +1009,7 @@ document.addEventListener('DOMContentLoaded', () => {
     if (docsInfo) docsInfo.innerHTML = '';
   };
 
-  window.deletarPublicacao = async function(id) {
+  window.deletarPublicacao = async function (id) {
     if (!confirm('Tem a certeza que deseja excluir esta publicação? Esta ação não pode ser desfeita.')) return;
     try {
       const res = await fetch(`http://localhost:3333/backoffice/publicacoes/${id}`, {
@@ -989,24 +1097,24 @@ document.addEventListener('DOMContentLoaded', () => {
 });
 
 // Custom Alert/Toast Notification System
-window.showAlert = function(message, type = 'info') {
-    let container = document.getElementById('alert-toast-container');
-    if (!container) {
-        container = document.createElement('div');
-        container.id = 'alert-toast-container';
-        container.style.cssText = 'position: fixed; bottom: 32px; right: 32px; z-index: 99999; display: flex; flex-direction: column; gap: 12px; pointer-events: none;';
-        document.body.appendChild(container);
-    }
-    
-    const isError = message.toLowerCase().includes('erro');
-    const borderColor = isError ? '#BA1A1A' : '#005A9C';
-    const iconName = isError ? 'error' : 'check_circle';
-    const iconColor = isError ? '#BA1A1A' : '#005A9C';
-    
-    const toast = document.createElement('div');
-    toast.style.cssText = `background: white; border-radius: 16px; padding: 16px 24px 16px 20px; box-shadow: 0 10px 40px -10px rgba(0,0,0,0.15); border-left: 6px solid ${borderColor}; transform: translateY(150%) scale(0.9); opacity: 0; transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275); display: flex; align-items: center; justify-content: space-between; gap: 16px; pointer-events: auto; min-width: 300px;`;
-    
-    toast.innerHTML = `
+window.showAlert = function (message, type = 'info') {
+  let container = document.getElementById('alert-toast-container');
+  if (!container) {
+    container = document.createElement('div');
+    container.id = 'alert-toast-container';
+    container.style.cssText = 'position: fixed; bottom: 32px; right: 32px; z-index: 99999; display: flex; flex-direction: column; gap: 12px; pointer-events: none;';
+    document.body.appendChild(container);
+  }
+
+  const isError = message.toLowerCase().includes('erro');
+  const borderColor = isError ? '#BA1A1A' : '#005A9C';
+  const iconName = isError ? 'error' : 'check_circle';
+  const iconColor = isError ? '#BA1A1A' : '#005A9C';
+
+  const toast = document.createElement('div');
+  toast.style.cssText = `background: white; border-radius: 16px; padding: 16px 24px 16px 20px; box-shadow: 0 10px 40px -10px rgba(0,0,0,0.15); border-left: 6px solid ${borderColor}; transform: translateY(150%) scale(0.9); opacity: 0; transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275); display: flex; align-items: center; justify-content: space-between; gap: 16px; pointer-events: auto; min-width: 300px;`;
+
+  toast.innerHTML = `
         <div style="display: flex; items-center: center; gap: 12px;">
             <span class="material-symbols-outlined" style="color: ${iconColor}; font-size: 24px;" style="font-variation-settings: 'FILL' 1;">${iconName}</span>
             <span style="color: #1a202c; font-weight: 600; font-family: 'Manrope', sans-serif; font-size: 15px; line-height: 1.4;">${message}</span>
@@ -1015,28 +1123,28 @@ window.showAlert = function(message, type = 'info') {
             <span class="material-symbols-outlined" style="font-size: 20px;">close</span>
         </button>
     `;
-    
-    const closeBtn = toast.querySelector('button');
-    const close = () => {
-        toast.style.transform = 'translateY(150%) scale(0.9)';
-        toast.style.opacity = '0';
-        setTimeout(() => toast.remove(), 400);
-    };
-    closeBtn.onclick = close;
-    
-    container.appendChild(toast);
-    
+
+  const closeBtn = toast.querySelector('button');
+  const close = () => {
+    toast.style.transform = 'translateY(150%) scale(0.9)';
+    toast.style.opacity = '0';
+    setTimeout(() => toast.remove(), 400);
+  };
+  closeBtn.onclick = close;
+
+  container.appendChild(toast);
+
+  requestAnimationFrame(() => {
     requestAnimationFrame(() => {
-        requestAnimationFrame(() => {
-            toast.style.transform = 'translateY(0) scale(1)';
-            toast.style.opacity = '1';
-        });
+      toast.style.transform = 'translateY(0) scale(1)';
+      toast.style.opacity = '1';
     });
-    
-    setTimeout(close, 4500);
+  });
+
+  setTimeout(close, 4500);
 };
 
 // Override native alert globally
-window.alert = function(msg) {
-    window.showAlert(msg);
+window.alert = function (msg) {
+  window.showAlert(msg);
 };
