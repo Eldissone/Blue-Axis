@@ -18,9 +18,9 @@
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 
     <link rel="stylesheet" href="/css/tailwind.css" />
-    <link rel="stylesheet" href="/css/scroll-effects.css" />
+    <link rel="stylesheet" href="/css/scroll-effects.css?v=6" />
     <link rel="stylesheet" href="/css/style.css" />
-    <link rel="stylesheet" href="/css/cards.css" />
+    <link rel="stylesheet" href="/css/cards.css?v=7" />
 
 </head>
 
@@ -106,7 +106,7 @@
 
         <!-- Parceiros Directorio -->
         <section
-            class="partners-directory reveal-up pb-24 px-margin-mobile md:px-margin-desktop mx-auto w-full flex flex-col gap-14">
+            class="partners-directory pb-24 px-margin-mobile md:px-margin-desktop mx-auto w-full flex flex-col gap-14">
             
             <!-- Category Tabs / Filter Bar -->
             <div class="partner-filter-bar flex items-center gap-2 overflow-x-auto pb-3 scrollbar-none border-b border-outline-variant pt-2" id="partnerCategoryTabs">
@@ -350,7 +350,7 @@
             <div id="dynamic-custom-categories" class="flex flex-col gap-14"></div>
 
             <!-- Category: Sustainability Feature -->
-            <div class="partners-feature reveal-up bg-tertiary rounded-[25px] overflow-hidden shadow-sm flex flex-col md:flex-row relative">
+            <div data-fx="zoom" class="partners-feature reveal-up bg-tertiary rounded-[25px] overflow-hidden shadow-sm flex flex-col md:flex-row relative">
                 <div class="absolute inset-0 w-full h-full opacity-10 pointer-events-none"
                     style="background-image: radial-gradient(circle at 100% 100%, #ffffff 0%, transparent 50%);"></div>
                 <div class="p-8 md:p-12 md:w-1/2 flex flex-col justify-center relative z-10">
@@ -464,8 +464,8 @@
         }
       });
     </script>
-    <script src="/js/public-forms.js"></script>
-    <script src="/js/public-dynamic.js"></script>
+    <script src="/js/public-forms.js?v=2.3"></script>
+    <script src="/js/public-dynamic.js?v=2.5"></script>
 <script src="/js/whatsapp-float.js" defer></script>
 </body>
 

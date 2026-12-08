@@ -17,9 +17,9 @@
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 
   <link rel="stylesheet" href="/css/tailwind.css" />
-  <link rel="stylesheet" href="/css/scroll-effects.css" />
+  <link rel="stylesheet" href="/css/scroll-effects.css?v=6" />
   <link rel="stylesheet" href="/css/style.css" />
-    <link rel="stylesheet" href="/css/cards.css" />
+    <link rel="stylesheet" href="/css/cards.css?v=7" />
 </head>
 
 <body>
@@ -174,12 +174,12 @@
 
     <section class="solutions-showcase" aria-labelledby="solucoes-titulo">
       <div class="solutions-showcase-inner">
-        <div class="solutions-heading reveal-up">
+        <div data-fx="drop" class="solutions-heading reveal-up">
           <p>Conhecimento, rede e inovação para uma</p>
           <h2 id="solucoes-titulo">Economia Azul que avança.</h2>
         </div>
 
-        <div class="solutions-cards reveal-stagger-parent">
+        <div data-fx="flip" class="solutions-cards reveal-stagger-parent">
           <a class="solution-card solution-card-academia reveal-stagger-child" href="./pages/academia.html">
             <img src="/assets/images/WhatsApp Image 2026-10-11 at 07.08.11.jpeg" alt="Profissional em formaço marítima" />
             <span class="solution-card-icon material-symbols-outlined" aria-hidden="true">school</span>
@@ -202,7 +202,7 @@
       </div>
     </section>
 
-    <section class="intro-text reveal-up" aria-labelledby="intro-titulo">
+    <section data-fx="left" class="intro-text reveal-up" aria-labelledby="intro-titulo">
       <div class="intro-text-inner">
         <p class="intro-text-eyebrow">Quem somos</p>
         <h2 id="intro-titulo">Conhecimento que <strong>navega o futuro.</strong></h2>
@@ -215,7 +215,7 @@
 
     <section class="services-showcase" aria-labelledby="servicos-titulo">
       <div class="services-showcase-inner">
-        <div class="services-heading reveal-up">
+        <div data-fx="drop" class="services-heading reveal-up">
           <p>Serviços que</p>
           <h2 id="servicos-titulo">fazem a diferença.</h2>
         </div>
@@ -259,7 +259,7 @@
 
     <section class="formSection bg-surface w-full">
       <div>
-        <div class="formDiv relative grid grid-cols-1 lg:grid-cols-2 reveal-up">
+        <div data-fx="right" class="formDiv relative grid grid-cols-1 lg:grid-cols-2 reveal-up">
 
           <!-- Lado Esquerdo -->
           <div class="textLeft relative z-10 flex flex-col justify-center">
@@ -305,7 +305,7 @@
 
 
     <section class="cta-section">
-      <div class="cta-div mx-auto reveal-up">
+      <div data-fx="zoom" class="cta-div mx-auto reveal-up">
         <div class="cta-content">
           <p class="cta-eyebrow"><span class="material-symbols-outlined" aria-hidden="true">waves</span> BLUE HORIZON</p>
           <h2>Vamos transformar o potencial do mar em <span>novas oportunidades.</span></h2>
@@ -374,9 +374,9 @@
   </footer>
 
   <script src="/js/main.js?v=2.2"></script>
-  <script src="/js/public-forms.js?v=2.2"></script>
-  <script src="/js/public-dynamic.js?v=2.3"></script>
-  <script src="/js/scroll-effects.js?v=2.2"></script>
+  <script src="/js/public-forms.js?v=2.3"></script>
+  <script src="/js/public-dynamic.js?v=2.5"></script>
+  <script src="/js/scroll-effects.js?v=2.5"></script>
 <script src="/js/whatsapp-float.js" defer></script>
 </body>
 

@@ -9,9 +9,16 @@ document.addEventListener('DOMContentLoaded', () => {
       btn.style.opacity = '0.7';
       btn.innerHTML = '<div class="inline-block w-5 h-5 border-2 border-current border-t-transparent rounded-full animate-spin mr-2 align-middle"></div><span class="align-middle">A aguardar...</span>';
     } else {
-      btn.disabled = false;
-      btn.style.opacity = '1';
-      btn.innerHTML = btn.dataset.originalHtml;
+      const ok = form.dataset.ok === '1';
+      delete form.dataset.ok;
+      const restaurar = () => { btn.disabled = false; btn.style.opacity = '1'; btn.classList.remove('is-success'); btn.innerHTML = btn.dataset.originalHtml; };
+      if (ok) {
+        // Confirmação visual curta antes de voltar ao estado normal
+        btn.style.opacity = '1';
+        btn.classList.add('is-success');
+        btn.innerHTML = '<span class="material-symbols-outlined align-middle mr-1" aria-hidden="true">check_circle</span><span class="align-middle">Enviado!</span>';
+        setTimeout(restaurar, 1800);
+      } else restaurar();
     }
   }
   
@@ -29,7 +36,7 @@ document.addEventListener('DOMContentLoaded', () => {
       setButtonLoading(formConsultoria, true);
       try {
         const res = await fetch('http://localhost:3333/consultorias', { method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(payload) });
-        if(res.ok) { alert('Solicitação de consultoria enviada com sucesso!'); formConsultoria.reset(); if(typeof fecharModalConsultoria === 'function') fecharModalConsultoria(); }
+        if(res.ok) { formConsultoria.dataset.ok = '1'; alert('Solicitação de consultoria enviada com sucesso!'); formConsultoria.reset(); if(typeof fecharModalConsultoria === 'function') fecharModalConsultoria(); }
         else alert('Erro ao enviar solicitação.');
       } catch(e) { alert('Erro de conexão ao servidor.'); }
       finally { setButtonLoading(formConsultoria, false); }
@@ -50,7 +57,7 @@ document.addEventListener('DOMContentLoaded', () => {
       setButtonLoading(formParceiro, true);
       try {
         const res = await fetch('http://localhost:3333/parceiros', { method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(payload) });
-        if(res.ok) { alert('Solicitação de parceria enviada com sucesso!'); formParceiro.reset(); if(typeof fecharModalParceiro === 'function') fecharModalParceiro(); }
+        if(res.ok) { formParceiro.dataset.ok = '1'; alert('Solicitação de parceria enviada com sucesso!'); formParceiro.reset(); if(typeof fecharModalParceiro === 'function') fecharModalParceiro(); }
         else alert('Erro ao enviar solicitação.');
       } catch(e) { alert('Erro de conexão ao servidor.'); }
       finally { setButtonLoading(formParceiro, false); }

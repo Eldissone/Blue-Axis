@@ -210,6 +210,14 @@ document.addEventListener('DOMContentLoaded', async () => {
   };
 
   const fetchCursos = async () => {
+    const alvo = document.getElementById('cursosContainer');
+    const estado = (icone, texto, retry) => {
+      if (!alvo) return;
+      alvo.innerHTML = `<div class="data-state" role="status"><span class="material-symbols-outlined" aria-hidden="true">${icone}</span><p>${texto}</p>${retry ? '<button type="button" data-retry>Tentar novamente</button>' : ''}</div>`;
+      const b = alvo.querySelector('[data-retry]'); if (b) b.addEventListener('click', fetchCursos);
+    };
+    // Enquanto os cursos carregam: esqueleto a brilhar (feedback de processamento)
+    if (alvo) { alvo.setAttribute('aria-busy', 'true'); alvo.innerHTML = '<div class="skeleton-card"></div>'.repeat(3); }
     try {
       const res = await fetch('http://localhost:3333/cursos');
       if (res.ok) {
@@ -307,14 +315,24 @@ document.addEventListener('DOMContentLoaded', async () => {
                selectElement.innerHTML += `<option value="${c.titulo}">${c.titulo}</option>`;
             });
           }
+        } else if (container) {
+          estado('school', 'Ainda não há cursos publicados. Volte em breve.');
         }
+      } else {
+        estado('cloud_off', 'Não foi possível carregar os cursos.', true);
       }
     } catch (e) {
       console.error('Erro ao carregar cursos:', e);
+      estado('cloud_off', 'Sem ligação ao servidor. Verifique a internet e tente novamente.', true);
+    } finally {
+      if (alvo) alvo.removeAttribute('aria-busy');
     }
   };
 
   const fetchAllPartners = async () => {
+    // Enquanto a lista atualizada chega, os cartões atuais pulsam (feedback de carregamento, sem trocar o conteúdo)
+    const blocos = document.querySelectorAll('#dynamic-academic-partners, #dynamic-industry-partners, #dynamic-governo-partners, #dynamic-sustainability-partners');
+    blocos.forEach((b) => { b.classList.add('is-loading'); b.setAttribute('aria-busy', 'true'); });
     try {
       const containerAcademic = document.getElementById('dynamic-academic-partners');
       const containerIndustry = document.getElementById('dynamic-industry-partners');
@@ -346,7 +364,7 @@ document.addEventListener('DOMContentLoaded', async () => {
           : '<span class="material-symbols-outlined" aria-hidden="true">school</span>';
         const tagsHtml = partnerTags(partner).map(tag => `<span class="partner-tag">${escP(tag)}</span>`).join('');
         return `
-          <article class="partner-card partner-card--row reveal-stagger-child">
+          <article class="partner-card partner-card--row reveal-stagger-child partner-card--live">
             <div class="partner-card__logo partner-card__logo--lg">${logo}</div>
             <div class="partner-card__body">
               ${tagsHtml ? `<div class="partner-card__tags">${tagsHtml}</div>` : ''}
@@ -363,7 +381,7 @@ document.addEventListener('DOMContentLoaded', async () => {
           : `<span class="material-symbols-outlined" aria-hidden="true">${defaultIcon}</span>`;
         const tagText = partnerTags(partner)[0] || partner.categoria || 'Parceria';
         return `
-          <article class="partner-card reveal-stagger-child">
+          <article class="partner-card reveal-stagger-child partner-card--live">
             <div class="partner-card__top">
               <div class="partner-card__logo">${logo}</div>
               <span class="partner-tag">${escP(tagText)}</span>
@@ -466,6 +484,8 @@ document.addEventListener('DOMContentLoaded', async () => {
       if (window.observeScrollElements) window.observeScrollElements();
     } catch (e) {
       console.error('Erro ao carregar parceiros institucionais:', e);
+    } finally {
+      blocos.forEach((b) => { b.classList.remove('is-loading'); b.removeAttribute('aria-busy'); });
     }
   };
 

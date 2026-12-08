@@ -12,9 +12,14 @@
     let timer;
 
     const load = async () => {
-      state.hidden = false;
-      state.textContent = 'A carregar publicações…';
-      if (!grid.children.length) grid.innerHTML = '<div class="skeleton"></div>'.repeat(3);
+      // Cada pesquisa/filtro mostra o esqueleto enquanto o servidor responde
+      state.hidden = true;
+      grid.setAttribute('aria-busy', 'true');
+      grid.innerHTML = '<div class="skeleton-card"></div>'.repeat(3);
+      const aviso = (icone, texto, retry) => {
+        grid.innerHTML = `<div class="data-state" role="status"><span class="material-symbols-outlined" aria-hidden="true">${icone}</span><p>${texto}</p>${retry ? '<button type="button" data-retry>Tentar novamente</button>' : ''}</div>`;
+        const b = grid.querySelector('[data-retry]'); if (b) b.addEventListener('click', load);
+      };
       const params = new URLSearchParams({ limite: '12' });
       if (search.value.trim()) params.set('pesquisa', search.value.trim());
       if (category) params.set('categoria', category);
@@ -27,12 +32,11 @@
           const featured = index === 0 && !search.value.trim() && !category ? ' news-card--featured' : '';
           return `<article class="news-card${featured}"><div class="news-card__media">${image}<span class="course-chip course-chip--category">${escapeHtml(item.categoria)}</span></div><div class="news-card-body"><span class="news-card__date"><span class="material-symbols-outlined" aria-hidden="true">calendar_today</span>${formatDate(item.publicadoEm)}</span><h2>${escapeHtml(item.titulo)}</h2><p>${escapeHtml(item.resumo)}</p><a class="news-card__link" href="/noticias/${encodeURIComponent(item.slug)}">Ler publicação <span class="material-symbols-outlined" aria-hidden="true">arrow_forward</span></a></div></article>`;
         }).join('');
-        state.hidden = dados.length > 0;
-        if (!dados.length) state.textContent = 'Não foram encontradas publicações com estes filtros.';
+        if (!dados.length) aviso('search_off', 'Não foram encontradas publicações com estes filtros.');
       } catch {
-        grid.innerHTML = '';
-        state.hidden = false;
-        state.textContent = 'Não foi possível carregar as publicações. Tente novamente mais tarde.';
+        aviso('cloud_off', 'Não foi possível carregar as publicações. Verifique a ligação e tente novamente.', true);
+      } finally {
+        grid.removeAttribute('aria-busy');
       }
     };
     search.addEventListener('input', () => { clearTimeout(timer); timer = setTimeout(load, 260); });
