@@ -1,3 +1,13 @@
+// Limite simples por IP (memória): 5 inscrições / 10 min.
+const janela = new Map();
+function limitado(ip) {
+  const agora = Date.now();
+  const lista = (janela.get(ip) || []).filter((t) => agora - t < 10 * 60 * 1000);
+  lista.push(agora);
+  janela.set(ip, lista);
+  return lista.length > 5;
+}
+
 export class InscricaoCursoController {
   constructor(criarUseCase, listarUseCase, atualizarStatusUseCase) {
     this.criarUseCase = criarUseCase;
@@ -7,9 +17,11 @@ export class InscricaoCursoController {
 
   async criar(req, res, next) {
     try {
+      if (limitado(req.ip)) return res.status(429).json({ message: 'Demasiados pedidos. Tente mais tarde.' });
       const registro = await this.criarUseCase.executar(req.body);
       return res.status(201).json(registro);
     } catch (erro) {
+      if (erro.status === 400) return res.status(400).json({ message: erro.message });
       next(erro);
     }
   }

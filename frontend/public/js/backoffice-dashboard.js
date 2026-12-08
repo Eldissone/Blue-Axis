@@ -224,31 +224,45 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   // 4. INSCRIÇÕES
-  function carregarInscricoes() {
-    fetchData('/backoffice/inscricoes', 'tabelaInscricoes', (dados, tbody) => {
-      tbody.innerHTML = '';
-      dados.forEach(item => {
-        const tr = document.createElement('tr');
-        let statusColor = 'bg-yellow-100 text-yellow-800';
-        if (item.status === 'APROVADO') statusColor = 'bg-green-100 text-green-800';
-        if (item.status === 'REJEITADO') statusColor = 'bg-red-100 text-red-800';
-
-        tr.innerHTML = `
-          <td class="px-6 py-4 whitespace-nowrap"><div class="text-sm font-medium text-gray-900">${item.nome}</div><div class="text-sm text-gray-500">${item.email}</div></td>
-          <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">${item.curso}</td>
-          <td class="px-6 py-4 whitespace-nowrap"><span class="px-2 inline-flex text-xs font-semibold rounded-full ${statusColor}">${item.status}</span></td>
-          <td class="px-6 py-4 whitespace-nowrap text-sm font-medium">
-            <select onchange="alterarStatusInscricao('${item.id}', this.value)" class="mt-1 block w-full py-1.5 px-3 border border-gray-300 bg-white rounded-md shadow-sm sm:text-sm">
-              <option value="PENDENTE" ${item.status === 'PENDENTE' ? 'selected' : ''}>Pendente</option>
-              <option value="APROVADO" ${item.status === 'APROVADO' ? 'selected' : ''}>Aprovar</option>
-              <option value="REJEITADO" ${item.status === 'REJEITADO' ? 'selected' : ''}>Rejeitar</option>
-            </select>
-          </td>
-        `;
-        tbody.appendChild(tr);
-      });
+  let inscricoesData = [];
+  const escHtml = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  function renderInscricoes() {
+    const tbody = document.getElementById('tabelaInscricoes');
+    const st = document.getElementById('filtroInscStatus').value;
+    const q = document.getElementById('filtroInscBusca').value.trim().toLowerCase();
+    const lista = inscricoesData.filter((i) => (!st || i.status === st) && (!q || [i.nome, i.email, i.curso].some((v) => String(v || '').toLowerCase().includes(q))));
+    tbody.innerHTML = lista.length ? '' : '<tr><td colspan="5" class="px-6 py-8 text-center text-sm text-gray-500">Nenhuma inscrição encontrada.</td></tr>';
+    lista.forEach((item) => {
+      const tr = document.createElement('tr');
+      let statusColor = 'bg-yellow-100 text-yellow-800';
+      if (item.status === 'APROVADO') statusColor = 'bg-green-100 text-green-800';
+      if (item.status === 'REJEITADO') statusColor = 'bg-red-100 text-red-800';
+      const perfil = [item.provincia, item.habilitacoes, item.situacao, item.empresa].filter(Boolean).map(escHtml).join(' · ');
+      const data = item.criadoEm ? new Date(item.criadoEm).toLocaleDateString('pt-PT') : '';
+      const tel = item.telefone ? `<div class="text-sm text-gray-500">${escHtml(item.telefone)}</div>` : '';
+      tr.innerHTML = `
+        <td class="px-6 py-4"><div class="text-sm font-medium text-gray-900">${escHtml(item.nome)}</div><div class="text-sm text-gray-500">${escHtml(item.email)}</div>${tel}<div class="text-xs text-gray-400">${data}</div></td>
+        <td class="px-6 py-4 text-sm text-gray-900">${escHtml(item.curso)}</td>
+        <td class="px-6 py-4 text-xs text-gray-600 max-w-xs">${perfil || '<span class="text-gray-400">—</span>'}${item.origem ? `<div class="text-gray-400 mt-1">Origem: ${escHtml(item.origem)}</div>` : ''}${item.mensagem ? `<div class="mt-1 italic text-gray-500">“${escHtml(item.mensagem)}”</div>` : ''}</td>
+        <td class="px-6 py-4 whitespace-nowrap"><span class="px-2 inline-flex text-xs font-semibold rounded-full ${statusColor}">${item.status}</span></td>
+        <td class="px-6 py-4 whitespace-nowrap text-sm font-medium">
+          <select onchange="alterarStatusInscricao('${item.id}', this.value)" class="mt-1 block w-full py-1.5 px-3 border border-gray-300 bg-white rounded-md shadow-sm sm:text-sm">
+            <option value="PENDENTE" ${item.status === 'PENDENTE' ? 'selected' : ''}>Pendente</option>
+            <option value="APROVADO" ${item.status === 'APROVADO' ? 'selected' : ''}>Aprovar</option>
+            <option value="REJEITADO" ${item.status === 'REJEITADO' ? 'selected' : ''}>Rejeitar</option>
+          </select>
+        </td>`;
+      tbody.appendChild(tr);
     });
   }
+  function carregarInscricoes() {
+    fetchData('/backoffice/inscricoes', 'tabelaInscricoes', (dados) => {
+      inscricoesData = dados;
+      renderInscricoes();
+    });
+  }
+  document.getElementById('filtroInscStatus').addEventListener('change', renderInscricoes);
+  document.getElementById('filtroInscBusca').addEventListener('input', renderInscricoes);
 
   // 5. CONSULTORIAS
   function carregarConsultorias() {

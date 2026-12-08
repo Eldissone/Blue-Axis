@@ -53,6 +53,12 @@ model InscricaoCurso {
   telefone     String?
   curso        String
   mensagem     String?
+  provincia    String?
+  habilitacoes String?
+  situacao     String?
+  empresa      String?
+  origem       String?
+  consentimento Boolean @default(false)
   status       String   @default("PENDENTE") // PENDENTE, APROVADO, REJEITADO
   criadoEm     DateTime @default(now())
 

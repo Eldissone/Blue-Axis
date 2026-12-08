@@ -15,27 +15,6 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   }
   
-  // Academia Form
-  const formAcademia = document.getElementById('formAcademia');
-  if(formAcademia) {
-    formAcademia.addEventListener('submit', async (e) => {
-      e.preventDefault();
-      const payload = {
-        nome: document.getElementById('acadNome').value,
-        email: document.getElementById('acadEmail').value,
-        telefone: document.getElementById('acadTelefone').value,
-        curso: document.getElementById('acadCurso').value
-      };
-      setButtonLoading(formAcademia, true);
-      try {
-        const res = await fetch('http://localhost:3333/inscricoes', { method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(payload) });
-        if(res.ok) { alert('Inscrição enviada com sucesso!'); formAcademia.reset(); if(typeof fecharModalInscricao === 'function') fecharModalInscricao(); }
-        else alert('Erro ao enviar inscrição.');
-      } catch(e) { alert('Erro de conexão ao servidor.'); }
-      finally { setButtonLoading(formAcademia, false); }
-    });
-  }
-
   // Consultoria Form
   const formConsultoria = document.getElementById('formConsultoria');
   if(formConsultoria) {

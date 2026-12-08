@@ -1,0 +1,8 @@
+-- AlterTable
+ALTER TABLE "inscricoes_cursos"
+  ADD COLUMN IF NOT EXISTS "provincia" TEXT,
+  ADD COLUMN IF NOT EXISTS "habilitacoes" TEXT,
+  ADD COLUMN IF NOT EXISTS "situacao" TEXT,
+  ADD COLUMN IF NOT EXISTS "empresa" TEXT,
+  ADD COLUMN IF NOT EXISTS "origem" TEXT,
+  ADD COLUMN IF NOT EXISTS "consentimento" BOOLEAN NOT NULL DEFAULT false;
