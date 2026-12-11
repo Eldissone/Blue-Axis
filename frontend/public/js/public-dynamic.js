@@ -211,13 +211,9 @@ document.addEventListener('DOMContentLoaded', async () => {
 
   const fetchCursos = async () => {
     const alvo = document.getElementById('cursosContainer');
-    const estado = (icone, texto, retry) => {
-      if (!alvo) return;
-      alvo.innerHTML = `<div class="data-state" role="status"><span class="material-symbols-outlined" aria-hidden="true">${icone}</span><p>${texto}</p>${retry ? '<button type="button" data-retry>Tentar novamente</button>' : ''}</div>`;
-      const b = alvo.querySelector('[data-retry]'); if (b) b.addEventListener('click', fetchCursos);
-    };
+    const estado = (icone, texto, retry) => Motion.state(alvo, icone, texto, retry && fetchCursos);
     // Enquanto os cursos carregam: esqueleto a brilhar (feedback de processamento)
-    if (alvo) { alvo.setAttribute('aria-busy', 'true'); alvo.innerHTML = '<div class="skeleton-card"></div>'.repeat(3); }
+    Motion.skeleton(alvo);
     try {
       const res = await fetch('http://localhost:3333/cursos');
       if (res.ok) {
@@ -325,7 +321,7 @@ document.addEventListener('DOMContentLoaded', async () => {
       console.error('Erro ao carregar cursos:', e);
       estado('cloud_off', 'Sem ligação ao servidor. Verifique a internet e tente novamente.', true);
     } finally {
-      if (alvo) alvo.removeAttribute('aria-busy');
+      Motion.done(alvo);
     }
   };
 

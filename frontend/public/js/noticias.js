@@ -14,12 +14,8 @@
     const load = async () => {
       // Cada pesquisa/filtro mostra o esqueleto enquanto o servidor responde
       state.hidden = true;
-      grid.setAttribute('aria-busy', 'true');
-      grid.innerHTML = '<div class="skeleton-card"></div>'.repeat(3);
-      const aviso = (icone, texto, retry) => {
-        grid.innerHTML = `<div class="data-state" role="status"><span class="material-symbols-outlined" aria-hidden="true">${icone}</span><p>${texto}</p>${retry ? '<button type="button" data-retry>Tentar novamente</button>' : ''}</div>`;
-        const b = grid.querySelector('[data-retry]'); if (b) b.addEventListener('click', load);
-      };
+      Motion.skeleton(grid);
+      const aviso = (icone, texto, retry) => Motion.state(grid, icone, texto, retry && load);
       const params = new URLSearchParams({ limite: '12' });
       if (search.value.trim()) params.set('pesquisa', search.value.trim());
       if (category) params.set('categoria', category);
@@ -36,7 +32,7 @@
       } catch {
         aviso('cloud_off', 'Não foi possível carregar as publicações. Verifique a ligação e tente novamente.', true);
       } finally {
-        grid.removeAttribute('aria-busy');
+        Motion.done(grid);
       }
     };
     search.addEventListener('input', () => { clearTimeout(timer); timer = setTimeout(load, 260); });

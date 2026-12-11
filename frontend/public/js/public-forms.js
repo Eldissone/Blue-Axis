@@ -14,10 +14,7 @@ document.addEventListener('DOMContentLoaded', () => {
       const restaurar = () => { btn.disabled = false; btn.style.opacity = '1'; btn.classList.remove('is-success'); btn.innerHTML = btn.dataset.originalHtml; };
       if (ok) {
         // Confirmação visual curta antes de voltar ao estado normal
-        btn.style.opacity = '1';
-        btn.classList.add('is-success');
-        btn.innerHTML = '<span class="material-symbols-outlined align-middle mr-1" aria-hidden="true">check_circle</span><span class="align-middle">Enviado!</span>';
-        setTimeout(restaurar, 1800);
+        Motion.buttonSuccess(btn, restaurar);
       } else restaurar();
     }
   }
