@@ -530,7 +530,7 @@ section {
 .solution-card {
   position: relative;
   display: flex;
-  min-height: 28rem;
+  min-height: 32rem;
   overflow: hidden;
   align-items: flex-end;
   border-radius: 1.25rem;
@@ -648,7 +648,7 @@ section {
 
 .service-card {
   position: relative;
-  min-height: 26.25rem;
+  min-height: 32.25rem;
   overflow: hidden;
   border-radius: 0.75rem;
   isolation: isolate;

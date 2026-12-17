@@ -59,8 +59,7 @@ window.initCarousel = function() {
         const newHeroCarousel = heroCarousel.cloneNode(true);
         heroCarousel.parentNode.replaceChild(newHeroCarousel, heroCarousel);
         heroCarousel = newHeroCarousel; // Update reference
-        // O clone traz os controlos da inicialização anterior: remover para não duplicar nem manter contagem antiga.
-        // Os pontos vivem dentro dos controlos (entre as setas): devolvê-los ao hero antes de remover.
+    
         const pontosGuardados = heroCarousel.querySelector('.hero-carousel-controls .hero-carousel-dots');
         if (pontosGuardados) heroCarousel.appendChild(pontosGuardados);
         heroCarousel.querySelectorAll('.hero-carousel-controls').forEach((el) => el.remove());
