@@ -24,6 +24,27 @@ if (mobileMenuBtn && mobileMenu) {
     });
 }
 
+// Home gallery accordion: select panels on hover, focus, or tap.
+const galleryShowcasePanels = document.querySelectorAll('.gallery-showcase-panel');
+
+if (galleryShowcasePanels.length) {
+    const activateGalleryPanel = (panel) => {
+        galleryShowcasePanels.forEach((item) => {
+            const isActive = item === panel;
+            item.classList.toggle('is-active', isActive);
+            item.setAttribute('aria-pressed', String(isActive));
+        });
+    };
+
+    galleryShowcasePanels.forEach((panel) => {
+        panel.addEventListener('pointerenter', (event) => {
+            if (event.pointerType !== 'touch') activateGalleryPanel(panel);
+        });
+        panel.addEventListener('focus', () => activateGalleryPanel(panel));
+        panel.addEventListener('click', () => activateGalleryPanel(panel));
+    });
+}
+
 // Smart Header logic: Hide on scroll down, show on scroll up, glassmorphism
 const siteHeader = document.querySelector('.site-header');
 
